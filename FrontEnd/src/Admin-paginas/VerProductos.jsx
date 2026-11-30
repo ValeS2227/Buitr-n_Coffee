@@ -16,6 +16,7 @@ const VerProductos = () => {
 
   const obtenerProductos = async () => {
     try {
+      setCargando(true);
       const token = localStorage.getItem("token");
 
       const response = await axios.get(`${API_URL}/api/productos`, {
@@ -52,6 +53,9 @@ const VerProductos = () => {
           ← Volver al Panel
         </button>
         <h1>LISTA DE PRODUCTOS</h1>
+        <button className="btn-actualizar-stock" onClick={obtenerProductos} type="button" disabled={cargando}>
+          {cargando ? "Actualizando…" : "↻ Actualizar inventario"}
+        </button>
       </div>
 
       {error && <div className="error-message">{error}</div>}
@@ -66,7 +70,7 @@ const VerProductos = () => {
               <th>Descripción</th>
               <th>Categoría</th>
               <th>Precio</th>
-              <th>Stock</th>
+              <th>Stock disponible</th>
             </tr>
           </thead>
           <tbody>

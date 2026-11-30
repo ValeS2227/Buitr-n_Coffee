@@ -101,6 +101,11 @@ function IndexAdmin() {
       nextMetrics[key] = { error: "No disponible. Intenta actualizar el resumen." };
     });
 
+    const productsResult = summaryResults[0];
+    nextMetrics.inventory = productsResult.status === "fulfilled" && Array.isArray(productsResult.value.data)
+      ? { value: productsResult.value.data.reduce((sum, product) => sum + Math.max(0, Number(product.Stock) || 0), 0) }
+      : { error: "No disponible. Intenta actualizar el resumen." };
+
     if (
       statisticsResult.status === "fulfilled" &&
       statisticsResult.data?.success &&
@@ -243,6 +248,18 @@ function IndexAdmin() {
             </article>
           );
         })}
+        <article className="dashboard-card coffee">
+          <div className="dashboard-card-top">
+            <span className="dashboard-card-icon" aria-hidden="true">📦</span>
+            <span className="dashboard-card-label">Unidades disponibles</span>
+          </div>
+          <strong className="dashboard-card-value" aria-live="polite">
+            {loading ? "…" : metrics.inventory?.error ? "—" : metrics.inventory?.value ?? 0}
+          </strong>
+          {metrics.inventory?.error && !loading && (
+            <span className="dashboard-card-error">{metrics.inventory.error}</span>
+          )}
+        </article>
       </div>
 
       <section className="dashboard-statistics">

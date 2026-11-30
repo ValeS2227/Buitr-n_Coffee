@@ -74,6 +74,27 @@
   background: #5a6268;
 }
 
+.btn-actualizar-stock {
+  min-height: 40px;
+  padding: 9px 17px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  color: var(--cafe);
+  background: var(--crema);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-actualizar-stock:hover:not(:disabled) {
+  background: var(--crema-claro);
+}
+
+.btn-actualizar-stock:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
 .error-message {
   background: #f8d7da;
   color: #721c24;

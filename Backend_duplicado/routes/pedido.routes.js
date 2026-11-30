@@ -5,6 +5,42 @@ const jwt = require("jsonwebtoken");
 
 const SECRET = process.env.JWT_SECRET || "secreto123";
 
+async function ajustarStock(idProducto, cambio) {
+  for (let intento = 0; intento < 5; intento += 1) {
+    const { data: producto, error: errorLectura } = await supabase
+      .from("producto")
+      .select("stock")
+      .eq("id", idProducto)
+      .maybeSingle();
+    if (errorLectura) return { error: errorLectura };
+    if (!producto) return { error: new Error(`No existe el producto ${idProducto}`) };
+
+    const stockActual = Number(producto.stock);
+    const stockNuevo = stockActual + cambio;
+    if (!Number.isInteger(stockActual) || stockNuevo < 0) return { sinStock: true, stock: stockActual };
+
+    const { data, error } = await supabase
+      .from("producto")
+      .update({ stock: stockNuevo })
+      .eq("id", idProducto)
+      .eq("stock", stockActual)
+      .select("id")
+      .maybeSingle();
+    if (error) return { error };
+    if (data) return { stock: stockNuevo };
+  }
+  return { conflicto: true };
+}
+
+async function revertirReservas(reservas) {
+  for (const reserva of [...reservas].reverse()) {
+    const resultado = await ajustarStock(reserva.idProducto, reserva.cantidad);
+    if (resultado.error || resultado.conflicto || resultado.sinStock) {
+      console.error("No se pudo revertir la reserva de stock:", reserva, resultado.error);
+    }
+  }
+}
+
 // Middleware para verificar token
 const verificarToken = (req, res, next) => {
   const token = req.headers.authorization?.split(" ")[1];
@@ -109,7 +145,7 @@ router.post(["/", "/registrar"], verificarToken, async (req, res) => {
     // Primero obtener los items del carrito
     const { data: carritoItems, error: errCarrito } = await supabase
       .from("carrito")
-      .select("id, cantidad, producto(id, precio, nombre_producto)")
+      .select("id, cantidad, producto(id, precio, nombre_producto, stock)")
       .eq("id_usuario", usuarioId);
 
     if (errCarrito) return res.status(500).json(errCarrito);
@@ -118,7 +154,38 @@ router.post(["/", "/registrar"], verificarToken, async (req, res) => {
       return res.status(400).json({ message: "El carrito está vacío" });
     }
 
-    const subtotal = carritoItems.reduce((sum, item) => sum + item.producto.precio * item.cantidad, 0);
+    const cantidadesPorProducto = new Map();
+    for (const item of carritoItems) {
+      const producto = item.producto;
+      const cantidad = Number(item.cantidad);
+      if (!producto || !Number.isInteger(cantidad) || cantidad < 1) {
+        return res.status(400).json({ message: "Hay un producto o cantidad inválida en el carrito" });
+      }
+      const anterior = cantidadesPorProducto.get(producto.id);
+      cantidadesPorProducto.set(producto.id, {
+        idProducto: producto.id,
+        nombre: producto.nombre_producto,
+        precio: Number(producto.precio),
+        cantidad: cantidad + (anterior?.cantidad || 0),
+      });
+    }
+
+    const reservas = [];
+    for (const item of cantidadesPorProducto.values()) {
+      const ajuste = await ajustarStock(item.idProducto, -item.cantidad);
+      if (ajuste.sinStock) {
+        await revertirReservas(reservas);
+        return res.status(409).json({ message: `No hay suficiente stock de ${item.nombre}. Disponibles: ${ajuste.stock}.` });
+      }
+      if (ajuste.error || ajuste.conflicto) {
+        await revertirReservas(reservas);
+        console.error("No se pudo descontar el stock:", ajuste.error);
+        return res.status(500).json({ message: "No se pudo actualizar el inventario. Inténtalo de nuevo." });
+      }
+      reservas.push({ idProducto: item.idProducto, cantidad: item.cantidad });
+    }
+
+    const subtotal = [...cantidadesPorProducto.values()].reduce((sum, item) => sum + item.precio * item.cantidad, 0);
     const envio = subtotal >= 50000 ? 0 : 5000;
     const total = subtotal + envio;
 
@@ -142,26 +209,38 @@ router.post(["/", "/registrar"], verificarToken, async (req, res) => {
       .select("id")
       .single();
 
-    if (errPedido) return res.status(500).json(errPedido);
+    if (errPedido) {
+      await revertirReservas(reservas);
+      return res.status(500).json(errPedido);
+    }
 
     const pedidoId = nuevoPedido.id;
 
     // Insertar los detalles del pedido
-    const detalles = carritoItems.map((item) => ({
+    const detalles = [...cantidadesPorProducto.values()].map((item) => ({
       id_pedido: pedidoId,
-      id_producto: item.producto.id,
+      id_producto: item.idProducto,
       cantidad: item.cantidad,
-      precio_unitario: item.producto.precio,
+      precio_unitario: item.precio,
     }));
 
     const { error: errDetalle } = await supabase.from("detalle_pedido").insert(detalles);
 
-    if (errDetalle) return res.status(500).json(errDetalle);
+    if (errDetalle) {
+      await supabase.from("pedido").delete().eq("id", pedidoId);
+      await revertirReservas(reservas);
+      return res.status(500).json(errDetalle);
+    }
 
     // Vaciar el carrito
     const { error: errVaciar } = await supabase.from("carrito").delete().eq("id_usuario", usuarioId);
 
-    if (errVaciar) return res.status(500).json(errVaciar);
+    if (errVaciar) {
+      await supabase.from("detalle_pedido").delete().eq("id_pedido", pedidoId);
+      await supabase.from("pedido").delete().eq("id", pedidoId);
+      await revertirReservas(reservas);
+      return res.status(500).json(errVaciar);
+    }
 
     // Obtener datos completos para el recibo
     const { data: pedidoCompleto, error: errCompleto } = await supabase
@@ -300,12 +379,64 @@ router.patch("/admin/estado/:pedidoId", verificarToken, async (req, res) => {
   }
 
   const { estado } = req.body;
+  if (!["Pendiente", "Entregado", "Cancelado"].includes(estado)) {
+    return res.status(400).json({ message: "Estado de pedido inválido" });
+  }
 
-  const { error } = await supabase.from("pedido").update({ estado }).eq("id", req.params.pedidoId);
+  const { data: pedidoActual, error: errorPedido } = await supabase
+    .from("pedido")
+    .select("id, estado, pagado")
+    .eq("id", req.params.pedidoId)
+    .maybeSingle();
+  if (errorPedido) return res.status(500).json(errorPedido);
+  if (!pedidoActual) return res.status(404).json({ message: "Pedido no encontrado" });
+  if (pedidoActual.estado === "Cancelado" && estado !== "Cancelado") {
+    return res.status(409).json({ message: "Un pedido cancelado no se puede reactivar" });
+  }
+  if (estado === "Cancelado" && pedidoActual.pagado) {
+    return res.status(409).json({ message: "No se puede cancelar un pedido que ya fue pagado" });
+  }
 
-  if (error) return res.status(500).json(error);
+  const unidadesRestauradas = [];
+  if (estado === "Cancelado" && pedidoActual.estado !== "Cancelado") {
+    const { data: detalles, error: errorDetalles } = await supabase
+      .from("detalle_pedido")
+      .select("id_producto, cantidad")
+      .eq("id_pedido", pedidoActual.id);
+    if (errorDetalles) return res.status(500).json(errorDetalles);
 
-  res.json({ message: "Estado actualizado correctamente" });
+    for (const detalle of detalles || []) {
+      const cantidad = Number(detalle.cantidad);
+      const ajuste = await ajustarStock(detalle.id_producto, cantidad);
+      if (ajuste.error || ajuste.conflicto || ajuste.sinStock) {
+        await revertirReservas(unidadesRestauradas.map((item) => ({
+          idProducto: item.idProducto,
+          cantidad: -item.cantidad,
+        })));
+        return res.status(500).json({ message: "No se pudo devolver todo el inventario del pedido" });
+      }
+      unidadesRestauradas.push({ idProducto: detalle.id_producto, cantidad });
+    }
+  }
+
+  const { data: actualizado, error } = await supabase
+    .from("pedido")
+    .update({ estado })
+    .eq("id", req.params.pedidoId)
+    .eq("estado", pedidoActual.estado)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !actualizado) {
+    await revertirReservas(unidadesRestauradas.map((item) => ({
+      idProducto: item.idProducto,
+      cantidad: -item.cantidad,
+    })));
+    if (error) return res.status(500).json(error);
+    return res.status(409).json({ message: "El estado del pedido cambió. Actualiza la lista e inténtalo de nuevo." });
+  }
+
+  res.json({ message: "Estado actualizado correctamente", stockDevuelto: estado === "Cancelado" });
 });
 
 module.exports = router;

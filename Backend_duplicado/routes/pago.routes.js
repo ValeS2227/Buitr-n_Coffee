@@ -113,12 +113,13 @@ router.post("/pse", verificarToken, async (req, res) => {
 
     const { data: pedido, error: errorPedido } = await supabase
       .from("pedido")
-      .select("id, id_usuario, total, pagado, referencia_pago")
+      .select("id, id_usuario, total, pagado, estado, referencia_pago")
       .eq("id", pedidoId)
       .eq("id_usuario", req.usuarioId)
       .maybeSingle();
     if (errorPedido) return res.status(500).json({ message: "No se pudo consultar el pedido" });
     if (!pedido) return res.status(404).json({ message: "Pedido no encontrado" });
+    if (pedido.estado === "Cancelado") return res.status(409).json({ message: "Este pedido fue cancelado" });
     if (pedido.pagado) return res.status(409).json({ message: "Este pedido ya está pagado" });
     if (pedido.referencia_pago) {
       try {
@@ -233,12 +234,13 @@ router.get("/estado", verificarToken, async (req, res) => {
   try {
     const { data: pedido, error } = await supabase
       .from("pedido")
-      .select("id, id_usuario, total, pagado, metodo_pago, referencia_pago")
+      .select("id, id_usuario, total, pagado, estado, metodo_pago, referencia_pago")
       .eq("referencia_pago", referencia)
       .eq("id_usuario", req.usuarioId)
       .maybeSingle();
     if (error) return res.status(500).json({ message: "No se pudo consultar el pedido" });
     if (!pedido) return res.status(404).json({ message: "No se encontró el pago para este usuario" });
+    if (pedido.estado === "Cancelado") return res.status(409).json({ message: "Este pedido fue cancelado" });
 
     if (pedido.pagado) return res.json({ estado: "Aceptada", pedidoId: pedido.id });
     const { data: validacion } = await axios.get(
@@ -276,11 +278,12 @@ async function confirmarTransaccion(req, res) {
 
   const { data: pedido, error } = await supabase
     .from("pedido")
-    .select("id, total, pagado, referencia_pago")
+    .select("id, total, pagado, estado, referencia_pago")
     .eq("referencia_pago", referencia)
     .maybeSingle();
   if (error) return res.status(500).send("No se pudo consultar el pedido");
   if (!pedido) return res.status(404).send("Pedido no encontrado");
+  if (pedido.estado === "Cancelado") return res.status(409).send("El pedido fue cancelado");
   if (!factura.startsWith(`BC-${pedido.id}-`) || !montoCoincide(datos.x_amount, pedido.total) || String(datos.x_currency_code).toUpperCase() !== "COP") {
     return res.status(409).send("El monto o la moneda no coinciden");
   }

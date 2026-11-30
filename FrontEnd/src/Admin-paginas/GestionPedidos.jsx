@@ -76,12 +76,14 @@ const GestionPedidos = () => {
 
   const actualizarEstado = async (pedidoId, nuevoEstado) => {
     try {
-      await axios.patch(
+      const { data } = await axios.patch(
         `${API_URL}/api/pedidos/admin/estado/${pedidoId}`,
         { estado: nuevoEstado },
         { headers: { Authorization: `Bearer ${token}` } },
       );
-      setExito(`Pedido #${pedidoId} actualizado a ${nuevoEstado}`);
+      setExito(data.stockDevuelto
+        ? `Pedido #${pedidoId} cancelado. El stock se devolvió al inventario.`
+        : `Pedido #${pedidoId} actualizado a ${nuevoEstado}`);
       cargarPedidos();
       setTimeout(() => setExito(""), 3000);
     } catch (error) {
@@ -249,6 +251,7 @@ const GestionPedidos = () => {
                     <select
                       className={`estado-select ${pedido.Estado.toLowerCase()}`}
                       value={pedido.Estado}
+                      disabled={pedido.Estado === "Cancelado"}
                       onChange={(e) =>
                         handleCambioEstado(pedido.ID_Pedido, e.target.value)
                       }

@@ -1,60 +1,50 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL, getImagen } from '../config.js';
 import './estilos-admin/ActualizarProducto.css';
+
+// Categorías base del selector
+const CATEGORIAS_BASE = ['Tostado', 'Fino', 'Molido', 'Grano'];
+
+const FORM_VACIO = {
+  Nombre_producto: '',
+  Descripcion: '',
+  Categoria: '',
+  Precio: '',
+  Stock: '',
+  imagen: ''
+};
+
+// Imagen de respaldo si la URL falla
+const PLACEHOLDER =
+  'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="%23999"%3E%3Crect x="2" y="2" width="20" height="20"%3E%3C/rect%3E%3C/svg%3E';
 
 const ActualizarProducto = () => {
   const navigate = useNavigate();
   const [productos, setProductos] = useState([]);
-  const [proveedores, setProveedores] = useState([]);
   const [productoSeleccionado, setProductoSeleccionado] = useState(null);
   const [cargando, setCargando] = useState(true);
-  const [cargandoProveedores, setCargandoProveedores] = useState(true);
   const [error, setError] = useState('');
   const [exito, setExito] = useState('');
   const [editando, setEditando] = useState(false);
 
   // Formulario
-  const [formData, setFormData] = useState({
-    Nombre_producto: '',
-    Descripcion: '',
-    Categoria: '',
-    Precio: '',
-    Stock: '',
-    imagen: '',
-    ID_Proveedor: ''
-  });
+  const [formData, setFormData] = useState(FORM_VACIO);
 
   useEffect(() => {
     obtenerProductos();
-    obtenerProveedores();
   }, []);
 
   const obtenerProductos = async () => {
     try {
-      const response = await axios.get('http://localhost:3001/api/productos');
+      const response = await axios.get(`${API_URL}/api/productos`);
       setProductos(response.data);
       setCargando(false);
     } catch (err) {
       console.error('Error al obtener productos:', err);
       setError('Error al cargar los productos');
       setCargando(false);
-    }
-  };
-
-  const obtenerProveedores = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:3001/api/auth/proveedores', {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      setProveedores(response.data);
-      setCargandoProveedores(false);
-    } catch (err) {
-      console.error('Error al obtener proveedores:', err);
-      setCargandoProveedores(false);
     }
   };
 
@@ -70,11 +60,10 @@ const ActualizarProducto = () => {
     setFormData({
       Nombre_producto: producto.Nombre_producto,
       Descripcion: producto.Descripcion || '',
-      Categoria: producto.Categoria,
+      Categoria: producto.Categoria || '',
       Precio: producto.Precio,
       Stock: producto.Stock,
-      imagen: producto.imagen || '',
-      ID_Proveedor: producto.ID_Proveedor || ''
+      imagen: producto.imagen || ''
     });
     setEditando(true);
     setError('');
@@ -88,40 +77,29 @@ const ActualizarProducto = () => {
 
     try {
       const token = localStorage.getItem('token');
-      
-      const response = await axios.put(
-        `http://localhost:3001/api/productos/${productoSeleccionado.ID_Producto}`,
-        formData,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`
-          }
+      const url = `${API_URL}/api/productos/${productoSeleccionado.ID_Producto}`;
+
+      await axios.put(url, formData, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      );
+      });
 
       setExito('Producto actualizado correctamente');
-      
+
       // Actualizar la lista de productos
       await obtenerProductos();
-      
+
       // Limpiar selección después de 2 segundos
       setTimeout(() => {
         setEditando(false);
         setProductoSeleccionado(null);
-        setFormData({
-          Nombre_producto: '',
-          Descripcion: '',
-          Categoria: '',
-          Precio: '',
-          Stock: '',
-          imagen: '',
-          ID_Proveedor: ''
-        });
+        setFormData(FORM_VACIO);
         setExito('');
       }, 2000);
-      
     } catch (err) {
       console.error('Error al actualizar producto:', err);
+      console.log('Estado:', err.response?.status, 'Respuesta:', err.response?.data);
       setError(err.response?.data?.message || 'Error al actualizar el producto');
     }
   };
@@ -130,11 +108,10 @@ const ActualizarProducto = () => {
     navigate('/admin');
   };
 
-  const getNombreProveedor = (idProveedor) => {
-    if (!idProveedor) return 'Sin proveedor';
-    const proveedor = proveedores.find(p => p.ID_Usuario == idProveedor);
-    return proveedor ? `${proveedor.Nombre_usuario} ${proveedor.Apellido}` : 'Proveedor no encontrado';
-  };
+  const categoriasDisponibles =
+    formData.Categoria && !CATEGORIAS_BASE.includes(formData.Categoria)
+      ? [...CATEGORIAS_BASE, formData.Categoria]
+      : CATEGORIAS_BASE;
 
   if (cargando) {
     return (
@@ -165,19 +142,23 @@ const ActualizarProducto = () => {
               <p className="sin-datos">No hay productos registrados</p>
             ) : (
               productos.map((producto) => (
-                <div 
-                  key={producto.ID_Producto} 
-                  className={`producto-card ${productoSeleccionado?.ID_Producto === producto.ID_Producto ? 'seleccionado' : ''}`}
+                <div
+                  key={producto.ID_Producto}
+                  className={`producto-card ${
+                    productoSeleccionado?.ID_Producto === producto.ID_Producto
+                      ? 'seleccionado'
+                      : ''
+                  }`}
                   onClick={() => seleccionarProducto(producto)}
                 >
                   <div className="producto-imagen-mini">
-                    {producto.imagen ? (
-                      <img 
-                        src={`http://localhost:3001/imagenes/${producto.imagen}`} 
+                    {(producto.imagen || producto.Imagen || producto.imagen_url || producto.url_imagen) ? (
+                      <img
+                        src={getImagen(producto.imagen || producto.Imagen || producto.imagen_url || producto.url_imagen)}
                         alt={producto.Nombre_producto}
                         onError={(e) => {
                           e.target.onerror = null;
-                          e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="%23999"%3E%3Crect x="2" y="2" width="20" height="20"%3E%3C/rect%3E%3C/svg%3E';
+                          e.target.src = PLACEHOLDER;
                         }}
                       />
                     ) : (
@@ -186,11 +167,10 @@ const ActualizarProducto = () => {
                   </div>
                   <div className="producto-info-mini">
                     <div className="producto-nombre-mini">{producto.Nombre_producto}</div>
-                    <div className="producto-precio-mini">${Number(producto.Precio).toLocaleString()}</div>
-                    <div className="producto-stock-mini">Stock: {producto.Stock}</div>
-                    <div className="producto-proveedor-mini">
-                      {producto.Nombre_Proveedor ? `📦 ${producto.Nombre_Proveedor}` : '🏭 Sin proveedor'}
+                    <div className="producto-precio-mini">
+                      ${Number(producto.Precio).toLocaleString()}
                     </div>
+                    <div className="producto-stock-mini">Stock: {producto.Stock}</div>
                   </div>
                 </div>
               ))
@@ -237,10 +217,11 @@ const ActualizarProducto = () => {
                   required
                 >
                   <option value="">Seleccionar categoría</option>
-                  <option value="Tostado">Tostado</option>
-                  <option value="Fino">Fino</option>
-                  <option value="Molido">Molido</option>
-                  <option value="Grano">Grano</option>
+                  {categoriasDisponibles.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -276,47 +257,28 @@ const ActualizarProducto = () => {
                   name="imagen"
                   value={formData.imagen}
                   onChange={handleChange}
-                  placeholder="ejemplo: cafe1.jpeg"
+                  placeholder="ejemplo: cafe molido.png"
                 />
-                <small>La imagen debe estar en la carpeta /imagenes del servidor</small>
-              </div>
-
-              {/* Campo de Proveedor */}
-              <div className="form-group">
-                <label>Proveedor</label>
-                {cargandoProveedores ? (
-                  <div className="loading-proveedores">Cargando proveedores...</div>
-                ) : (
-                  <select
-                    name="ID_Proveedor"
-                    value={formData.ID_Proveedor}
-                    onChange={handleChange}
-                  >
-                    <option value="">Seleccionar proveedor (opcional)</option>
-                    {proveedores.map((proveedor) => (
-                      <option key={proveedor.ID_Usuario} value={proveedor.ID_Usuario}>
-                        {proveedor.Nombre_usuario} {proveedor.Apellido} - {proveedor.Correo}
-                      </option>
-                    ))}
-                  </select>
+                <small>Debe coincidir con el nombre del archivo en el bucket "productos" de Supabase</small>
+                {formData.imagen && (
+                  <img
+                    src={getImagen(formData.imagen)}
+                    alt="Vista previa"
+                    style={{ marginTop: 8, maxWidth: 120, borderRadius: 6 }}
+                    onError={(e) => {
+                      e.target.onerror = null;
+                      e.target.src = PLACEHOLDER;
+                    }}
+                  />
                 )}
-                <small>Selecciona el proveedor que suministra este producto</small>
               </div>
-
-              {/* Mostrar proveedor actual */}
-              {formData.ID_Proveedor && (
-                <div className="proveedor-actual">
-                  <span className="proveedor-actual-label">Proveedor actual:</span>
-                  <span className="proveedor-actual-nombre">{getNombreProveedor(formData.ID_Proveedor)}</span>
-                </div>
-              )}
 
               <div className="form-buttons">
                 <button type="submit" className="btn-actualizar-form">
                   Actualizar Producto
                 </button>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   className="btn-cancelar"
                   onClick={() => {
                     setEditando(false);

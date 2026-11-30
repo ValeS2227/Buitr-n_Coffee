@@ -18,12 +18,12 @@
 }
 
 .confirmacion-card h1 {
-  color: #C49A6C;
+  color: #F9A15E;
   margin-bottom: 1rem;
 }
 
 .mensaje {
-  color: #666;
+  color: #7D6E66;
   margin-bottom: 2rem;
 }
 
@@ -83,7 +83,7 @@
 }
 
 .acciones a {
-  background: #C49A6C;
+  background: #F9A15E;
   color: white;
 }
 
@@ -104,7 +104,7 @@
   text-align: center;
   padding: 3rem;
   font-size: 1.2rem;
-  color: #666;
+  color: #7D6E66;
 }
 
 @media (max-width: 768px) {

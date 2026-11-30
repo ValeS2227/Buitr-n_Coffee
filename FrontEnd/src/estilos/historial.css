@@ -21,7 +21,7 @@
   border-radius: 8px;
   padding: 1.5rem;
   transition: all 0.3s ease;
-  border: 1px solid #e0e0e0;
+  border: 1px solid #E8D8CA;
 }
 
 .pedido-card:hover {
@@ -35,7 +35,7 @@
   align-items: center;
   margin-bottom: 1rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid #E8D8CA;
 }
 
 .pedido-info {
@@ -51,7 +51,7 @@
 
 .pedido-fecha {
   font-size: 0.85rem;
-  color: #666;
+  color: #7D6E66;
 }
 
 .estado-badge {
@@ -76,7 +76,7 @@
 }
 
 .resumen-item span {
-  color: #666;
+  color: #7D6E66;
   font-size: 0.9rem;
 }
 
@@ -98,15 +98,15 @@
 }
 
 .producto-tag {
-  background: #e0e0e0;
+  background: #E8D8CA;
   padding: 0.25rem 0.75rem;
   border-radius: 15px;
   font-size: 0.85rem;
-  color: #666;
+  color: #7D6E66;
 }
 
 .producto-tag-mas {
-  background: #C49A6C;
+  background: #F9A15E;
   color: white;
   padding: 0.25rem 0.75rem;
   border-radius: 15px;
@@ -142,17 +142,17 @@
 
 .historial-vacio i {
   font-size: 3rem;
-  color: #C49A6C;
+  color: #F9A15E;
   margin-bottom: 1rem;
 }
 
 .historial-vacio p {
-  color: #666;
+  color: #7D6E66;
   margin-bottom: 1rem;
 }
 
 .btn-comprar {
-  background: #C49A6C;
+  background: #F9A15E;
   color: white;
   border: none;
   padding: 0.75rem 1.5rem;
@@ -164,7 +164,7 @@
 .historial-cargando {
   text-align: center;
   padding: 2rem;
-  color: #666;
+  color: #7D6E66;
 }
 
 /* Modal styles */
@@ -196,7 +196,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.5rem;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid #E8D8CA;
   position: sticky;
   top: 0;
   background: white;
@@ -235,7 +235,7 @@
   display: flex;
   justify-content: space-between;
   padding: 0.5rem 0;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid #E8D8CA;
 }
 
 .info-linea:last-child {
@@ -257,7 +257,7 @@
   display: flex;
   gap: 1rem;
   padding: 1rem;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid #FFF8EF;
   align-items: center;
 }
 
@@ -280,13 +280,13 @@
 
 .producto-descripcion {
   font-size: 0.85rem;
-  color: #666;
+  color: #7D6E66;
   margin-bottom: 0.25rem;
 }
 
 .producto-precio {
   font-size: 0.85rem;
-  color: #C49A6C;
+  color: #F9A15E;
 }
 
 .producto-subtotal {
@@ -307,17 +307,17 @@
   display: flex;
   justify-content: space-between;
   padding: 0.5rem 0;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid #E8D8CA;
 }
 
 .resumen-linea.total {
-  border-top: 2px solid #C49A6C;
+  border-top: 2px solid #F9A15E;
   border-bottom: none;
   padding-top: 0.5rem;
   margin-top: 0.5rem;
   font-weight: bold;
   font-size: 1.1rem;
-  color: #C49A6C;
+  color: #F9A15E;
 }
 
 .detalle-acciones {

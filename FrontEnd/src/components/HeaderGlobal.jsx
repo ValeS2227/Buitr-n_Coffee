@@ -10,16 +10,12 @@ function GlobalHeader() {
 
   const totalItems = carrito.items.reduce((sum, item) => sum + item.Cantidad, 0);
 
-  const handleBuscar = () => {
+  const handleBuscar = (event) => {
+    event.preventDefault();
+
     if (busqueda.trim()) {
       navigate(`/catalogo?search=${encodeURIComponent(busqueda)}`);
       setBusqueda("");
-    }
-  };
-
-  const handleKeyPress = (e) => {
-    if (e.key === "Enter") {
-      handleBuscar();
     }
   };
 
@@ -30,8 +26,8 @@ function GlobalHeader() {
       <header className="header">
         <img
           className="logo-img"
-          src="http://localhost:3001/imagenes/logob.png"
-          alt="logo"
+          src="/logob.png"
+          alt="Buitrón Café Especial"
         />
 
         <div 
@@ -43,19 +39,18 @@ function GlobalHeader() {
         </div>
 
         <div className="icons">
-          <div className="search-box">
+          <form className="search-box" onSubmit={handleBuscar}>
             <input 
-              type="text" 
+              type="search" 
               placeholder="Buscar producto" 
+              aria-label="Buscar producto"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              onKeyPress={handleKeyPress}
             />
-            <i 
-              className="fa-solid fa-magnifying-glass"
-              onClick={handleBuscar}
-            ></i>
-          </div>
+            <button type="submit" className="search-submit" aria-label="Buscar">
+              <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </button>
+          </form>
 
           <Link to="/usuario">
             <i className="fa-solid fa-user"></i>
@@ -80,12 +75,11 @@ function GlobalHeader() {
         <Link to="/pqrs">
           <button>PQRS</button>
         </Link>
-        <Link to="/puntos-recogida">
-          <button>Puntos de Recogida</button>
-        </Link>
       </nav>
     </>
   );
 }
 
 export default GlobalHeader;
+
+

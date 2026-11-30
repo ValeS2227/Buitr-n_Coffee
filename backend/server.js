@@ -10,11 +10,9 @@ const axios = require('axios');
   const productoRoutes = require("./routes/producto.routes");
   const carritoRoutes = require("./routes/carrito.routes");
   const pedidoRoutes = require("./routes/pedido.routes");
+  const pagoRoutes = require("./routes/pago.routes");
   const pqrsRoutes = require("./routes/pqrs.routes");
   const resenasRoutes = require("./routes/resenas.routes");
-  const puntosRecogidaRoutes = require("./routes/puntosRecogida.routes");
-  const statsRoutes = require("./routes/stats.routes");
-
 
 
   const app = express();
@@ -27,6 +25,7 @@ const axios = require('axios');
   app.use("/api/auth", authRoutes);
 
   app.use("/api/pedidos", pedidoRoutes);
+  app.use("/api/pagos", pagoRoutes);
 
   app.use("/api/productos", productoRoutes);
 
@@ -35,11 +34,6 @@ const axios = require('axios');
   app.use("/api/pqrs", pqrsRoutes);
 
   app.use("/api/resenas", resenasRoutes);
-
-  app.use("/api/puntos-recogida", puntosRecogidaRoutes);
-
-  app.use("/api/admin", statsRoutes);
-
 
   app.get("/api/productos/:id", (req, res) => {
     const id = req.params.id;

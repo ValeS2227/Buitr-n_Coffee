@@ -8,17 +8,17 @@
 .mis-pqrs-header {
   margin-bottom: 25px;
   padding-bottom: 15px;
-  border-bottom: 2px solid #e9ecef;
+  border-bottom: 2px solid #FFEFE0;
 }
 
 .mis-pqrs-header h2 {
-  color: #2c3e50;
+  color: #4E342E;
   font-size: 22px;
   margin-bottom: 8px;
 }
 
 .mis-pqrs-header p {
-  color: #6c757d;
+  color: #7D6E66;
   font-size: 14px;
 }
 
@@ -33,17 +33,17 @@
 .sin-pqrs {
   text-align: center;
   padding: 50px;
-  background: #f8f9fa;
+  background: #FFFBF2;
   border-radius: 8px;
 }
 
 .sin-pqrs p {
-  color: #6c757d;
+  color: #7D6E66;
   margin-bottom: 20px;
 }
 
 .btn-realizar-pqrs {
-  background: #2c3e50;
+  background: #4E342E;
   color: white;
   border: none;
   padding: 10px 25px;
@@ -60,7 +60,7 @@
 .pqrs-table-container {
   overflow-x: auto;
   border-radius: 12px;
-  border: 1px solid #e9ecef;
+  border: 1px solid #FFEFE0;
 }
 
 .pqrs-table {
@@ -70,18 +70,18 @@
 }
 
 .pqrs-table th {
-  background: #f8f9fa;
+  background: #FFFBF2;
   padding: 14px 16px;
   text-align: left;
   font-weight: 600;
   color: #4a5568;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid #FFEFE0;
 }
 
 .pqrs-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid #f0f0f0;
-  color: #495057;
+  border-bottom: 1px solid #FFF8EF;
+  color: #7D6E66;
 }
 
 .pqrs-table tr:hover {
@@ -89,7 +89,7 @@
 }
 
 .btn-ver-detalle {
-  background: #2c3e50;
+  background: #4E342E;
   color: white;
   border: none;
   padding: 6px 18px;
@@ -115,8 +115,8 @@
 }
 
 .estado-pendiente {
-  background: #fff3e0;
-  color: #e67e22;
+  background: #FFF3E0;
+  color: #FF7043;
 }
 
 .estado-proceso {
@@ -135,7 +135,7 @@
 }
 
 .btn-ver-detalle {
-  background: #2c3e50;
+  background: #4E342E;
   color: white;
   border: none;
   padding: 6px 15px;
@@ -151,7 +151,7 @@
 .loading-spinner {
   text-align: center;
   padding: 40px;
-  color: #6c757d;
+  color: #7D6E66;
 }
 
 /* Modal */
@@ -183,13 +183,13 @@
   justify-content: space-between;
   align-items: center;
   padding: 18px 20px;
-  background: #f8f9fa;
-  border-bottom: 1px solid #e9ecef;
+  background: #FFFBF2;
+  border-bottom: 1px solid #FFEFE0;
 }
 
 .modal-header h3 {
   margin: 0;
-  color: #2c3e50;
+  color: #4E342E;
   font-size: 18px;
 }
 
@@ -198,7 +198,7 @@
   border: none;
   font-size: 24px;
   cursor: pointer;
-  color: #6c757d;
+  color: #7D6E66;
 }
 
 .modal-body {
@@ -211,19 +211,19 @@
 
 .detalle-item strong {
   display: block;
-  color: #2c3e50;
+  color: #4E342E;
   margin-bottom: 5px;
   font-size: 13px;
 }
 
 .detalle-item span {
-  color: #495057;
+  color: #7D6E66;
   font-size: 14px;
 }
 
 .descripcion-texto,
 .respuesta-texto {
-  background: #f8f9fa;
+  background: #FFFBF2;
   padding: 12px;
   border-radius: 6px;
   margin-top: 5px;
@@ -234,7 +234,7 @@
 .respuesta {
   margin-top: 20px;
   padding-top: 15px;
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid #FFEFE0;
 }
 
 .respuesta-texto {
@@ -244,13 +244,13 @@
 
 .modal-footer {
   padding: 15px 20px;
-  background: #f8f9fa;
-  border-top: 1px solid #e9ecef;
+  background: #FFFBF2;
+  border-top: 1px solid #FFEFE0;
   text-align: right;
 }
 
 .btn-cerrar {
-  background: #6c757d;
+  background: #7D6E66;
   color: white;
   border: none;
   padding: 8px 20px;

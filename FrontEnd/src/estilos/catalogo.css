@@ -9,11 +9,11 @@
   text-align: center;
   padding: 50px;
   font-size: 18px;
-  color: #6c757d;
+  color: #7D6E66;
 }
 
 .resultado-busqueda {
-  background: #f8f9fa;
+  background: #FFFBF2;
   padding: 15px 20px;
   border-radius: 20px;
   margin-bottom: 20px;
@@ -22,15 +22,15 @@
 
 .resultado-busqueda p {
   margin: 5px 0;
-  color: #2c3e50;
+  color: #4E342E;
 }
 
 .resultado-busqueda strong {
-  color: #c0392b;
+  color: #F9A15E;
 }
 
 .limpiar-busqueda {
-  background: #6c757d;
+  background: #7D6E66;
   color: white;
   border: none;
   padding: 5px 15px;
@@ -48,17 +48,17 @@
 .sin-resultados {
   text-align: center;
   padding: 50px;
-  background: #f8f9fa;
+  background: #FFFBF2;
   border-radius: 10px;
 }
 
 .sin-resultados p {
   margin-bottom: 20px;
-  color: #6c757d;
+  color: #7D6E66;
 }
 
 .sin-resultados button {
-  background: #c0392b;
+  background: #F9A15E;
   color: white;
   border: none;
   padding: 10px 25px;
@@ -90,8 +90,8 @@
 }
 
 .catalogo .tabs .active{
-  color:#c0392b;
-  border-bottom:2px solid #c0392b;
+  color:#F9A15E;
+  border-bottom:2px solid #F9A15E;
   padding-bottom:5px;
 }
 
@@ -141,7 +141,7 @@
 
 .catalogo .card p{
   font-size:14px;
-  color:#555;
+  color:#7D6E66;
 }
 
 /* PRECIO */
@@ -150,14 +150,14 @@
   display:block;
   margin-top:5px;
   font-size:16px;
-  color:#c0392b;
+  color:#F9A15E;
 }
 
 /* BOTON */
 
 .catalogo .card button{
   margin-top:12px;
-  background:#c0392b;
+  background:#F9A15E;
   color:white;
   border:none;
   padding:8px 20px;
@@ -185,7 +185,7 @@
 }
 
 .catalogo .modal{
-  background:#f5f5f5;
+  background:#FFFBF2;
   width:450px;
   max-width:90%;
   border-radius:25px;
@@ -219,7 +219,7 @@
   background:#8c2721;
 }
 footer{
-  background:#c0392b;
+  background:#F9A15E;
   color:white;
   text-align:center;
   padding:15px;
@@ -231,12 +231,12 @@ footer{
 }
 
 .card-calificacion .estrella-llena {
-  color: #f39c12;
+  color: #FFAB40;
   font-size: 14px;
 }
 
 .card-calificacion .estrella-vacia {
-  color: #ddd;
+  color: #E8D8CA;
   font-size: 14px;
 }
 
@@ -244,13 +244,13 @@ footer{
   text-align: center;
   padding: 50px;
   font-size: 18px;
-  color: #6c757d;
+  color: #7D6E66;
 }
 
 .sin-resultados {
   text-align: center;
   padding: 50px;
-  color: #6c757d;
+  color: #7D6E66;
 }
 
 
@@ -311,7 +311,7 @@ footer{
   }
 
   .catalogo .search-box input{
-    width:150px;
+    width:120px;
   }
 
 }

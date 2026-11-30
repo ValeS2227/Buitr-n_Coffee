@@ -2,7 +2,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #f5f7fa;
+  background: #FFFBF2;
 }
 
 .olvido-container {
@@ -24,13 +24,13 @@
 
 .olvido-card h1 {
   font-size: 24px;
-  color: #2c3e50;
+  color: #4E342E;
   text-align: center;
   margin-bottom: 20px;
 }
 
 .olvido-card p {
-  color: #6c757d;
+  color: #7D6E66;
   text-align: center;
   margin-bottom: 25px;
 }
@@ -38,7 +38,7 @@
 .olvido-card input {
   width: 100%;
   padding: 12px;
-  border: 1px solid #ced4da;
+  border: 1px solid #E8D8CA;
   border-radius: 8px;
   font-size: 16px;
   margin-bottom: 15px;
@@ -46,7 +46,7 @@
 
 .olvido-card button {
   width: 100%;
-  background: #c0392b;
+  background: #F9A15E;
   color: white;
   border: none;
   padding: 12px;
@@ -88,7 +88,7 @@
 .olvido-links button {
   background: none;
   border: none;
-  color: #c0392b;
+  color: #F9A15E;
   cursor: pointer;
   width: auto;
   padding: 0;

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../config.js';
 import './estilos-admin/VerUsuarios.css';
 
 const VerUsuarios = () => {
@@ -8,7 +9,7 @@ const VerUsuarios = () => {
   const [usuarios, setUsuarios] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
-  const [filtro, setFiltro] = useState('todos'); // 'todos', 'admin', 'usuario', 'proveedor'
+  const [filtro, setFiltro] = useState('todos'); // 'todos', 'admin', 'usuario'
 
   useEffect(() => {
     obtenerUsuarios();
@@ -17,7 +18,7 @@ const VerUsuarios = () => {
   const obtenerUsuarios = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:3001/api/auth/usuarios', {
+      const response = await axios.get(`${API_URL}/api/auth/usuarios`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -37,23 +38,20 @@ const VerUsuarios = () => {
 
   const usuariosFiltrados = () => {
     if (filtro === 'admin') {
-      return usuarios.filter(u => u.ID_Rol === 1);
-    } else if (filtro === 'usuario') {
       return usuarios.filter(u => u.ID_Rol === 2);
-    } else if (filtro === 'proveedor') {
-      return usuarios.filter(u => u.ID_Rol === 3);
+    } else if (filtro === 'usuario') {
+      return usuarios.filter(u => u.ID_Rol === 1);
     }
     return usuarios;
   };
 
+  // 1 = Usuario, 2 = Administrador
   const getRolBadge = (rol) => {
     switch(rol) {
-      case 1:
-        return <span className="badge-admin">Administrador</span>;
       case 2:
+        return <span className="badge-admin">Administrador</span>;
+      case 1:
         return <span className="badge-usuario">Usuario</span>;
-      case 3:
-        return <span className="badge-proveedor">Proveedor</span>;
       default:
         return <span className="badge-default">{rol}</span>;
     }
@@ -68,9 +66,8 @@ const VerUsuarios = () => {
   }
 
   const usuariosMostrar = usuariosFiltrados();
-  const totalAdmin = usuarios.filter(u => u.ID_Rol === 1).length;
-  const totalUsuario = usuarios.filter(u => u.ID_Rol === 2).length;
-  const totalProveedor = usuarios.filter(u => u.ID_Rol === 3).length;
+  const totalAdmin = usuarios.filter(u => u.ID_Rol === 2).length;
+  const totalUsuario = usuarios.filter(u => u.ID_Rol === 1).length;
 
   return (
     <div className="ver-usuarios-container">
@@ -92,10 +89,6 @@ const VerUsuarios = () => {
         <div className="estadistica-card usuario">
           <div className="estadistica-numero">{totalUsuario}</div>
           <div className="estadistica-label">Usuarios</div>
-        </div>
-        <div className="estadistica-card proveedor">
-          <div className="estadistica-numero">{totalProveedor}</div>
-          <div className="estadistica-label">Proveedores</div>
         </div>
         <div className="estadistica-card total">
           <div className="estadistica-numero">{usuarios.length}</div>
@@ -122,12 +115,6 @@ const VerUsuarios = () => {
           onClick={() => setFiltro('usuario')}
         >
           Usuarios
-        </button>
-        <button 
-          className={`filtro-btn ${filtro === 'proveedor' ? 'active' : ''}`}
-          onClick={() => setFiltro('proveedor')}
-        >
-          Proveedores
         </button>
       </div>
 

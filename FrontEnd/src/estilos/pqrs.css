@@ -1,10 +1,10 @@
 /* Variables globales */
 :root {
-  --primary-color: #c9a87b;
-  --secondary-color: #2c1810;
+  --primary-color: #F9A15E;
+  --secondary-color: #4E342E;
   --accent-color: #a6322b;
-  --text-light: #e0e0e0;
-  --text-dark: #4a3428;
+  --text-light: #E8D8CA;
+  --text-dark: #4E342E;
   --success-color: #28a745;
   --warning-color: #ffc107;
   --error-color: #dc3545;
@@ -44,7 +44,7 @@
 
 .info-section {
   padding: 5rem 0;
-  background-color: #f9f5f0;
+  background-color: #FFF8EF;
 }
 
 .info-section h2 {
@@ -234,7 +234,7 @@
 }
 
 .btn-primary:hover {
-  background-color: #b88a5a;
+  background-color: #F9A15E;
   transform: translateY(-2px);
 }
 
@@ -253,7 +253,7 @@
 /* Sección de Beneficios */
 .benefits-section {
   padding: 5rem 0;
-  background-color: #f9f5f0;
+  background-color: #FFF8EF;
 }
 
 .benefits-section h2 {
@@ -290,7 +290,7 @@
 /* Formularios */
 .form-section {
   padding: 5rem 0;
-  background-color: #f9f5f0;
+  background-color: #FFF8EF;
 }
 
 .form-wrapper {
@@ -336,7 +336,7 @@
 
 .form-control {
   padding: 0.8rem;
-  border: 1px solid #ddd;
+  border: 1px solid #E8D8CA;
   border-radius: 8px;
   font-size: 1rem;
   transition: border-color 0.3s ease;
@@ -395,12 +395,12 @@ textarea.form-control {
 }
 
 .btn-cancel {
-  background-color: #f0f0f0;
+  background-color: #FFF8EF;
   color: var(--text-dark);
 }
 
 .btn-cancel:hover {
-  background-color: #e0e0e0;
+  background-color: #E8D8CA;
 }
 
 .btn-submit,
@@ -411,7 +411,7 @@ textarea.form-control {
 
 .btn-submit:hover,
 .btn-consultar:hover {
-  background-color: #b88a5a;
+  background-color: #F9A15E;
   transform: translateY(-2px);
 }
 
@@ -445,7 +445,7 @@ textarea.form-control {
 /* Resultado de consulta */
 .consulta-section {
   padding: 5rem 0;
-  background-color: #f9f5f0;
+  background-color: #FFF8EF;
   min-height: 60vh;
 }
 
@@ -514,8 +514,8 @@ textarea.form-control {
 }
 
 .estado-default {
-  background-color: #f8f9fa;
-  border-left: 4px solid #6c757d;
+  background-color: #FFFBF2;
+  border-left: 4px solid #7D6E66;
 }
 
 .estado-header {
@@ -536,7 +536,7 @@ textarea.form-control {
 .estado-label {
   display: block;
   font-size: 0.8rem;
-  color: #666;
+  color: #7D6E66;
 }
 
 .estado-valor {
@@ -571,7 +571,7 @@ textarea.form-control {
 }
 
 .info-adicional {
-  background-color: #f8f9fa;
+  background-color: #FFFBF2;
   padding: 1rem;
   border-radius: 8px;
   display: flex;

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { API_URL, getImagen } from "../config.js";
 import "../estilos/catalogo.css";
 import { useNavigate } from "react-router-dom";
 import HeaderIndex from "../components/HeaderIndex";
@@ -9,7 +10,7 @@ function Index() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch("http://localhost:3001/api/productos/activos")
+    fetch(`${API_URL}/api/productos/activos`)
       .then((res) => res.json())
       .then((data) => setProductos(data))
       .catch((err) => console.log(err));
@@ -21,52 +22,69 @@ function Index() {
 
   return (
     <div className="catalogo">
-      
+
       <HeaderIndex />
-      
+
       <div className="pqrs-hero">
         <div className="pqrs-hero-content">
           <h1>Productos</h1>
-          <p>Encontraras nuestros productos de la mejor calidad para tu mesa</p>
+          <p>
+            Encontraras nuestros productos de la mejor calidad para tu mesa
+          </p>
         </div>
       </div>
 
       <section className="section">
+
         <div className="tabs">
           <span className="active">Productos</span>
         </div>
 
         <div className="cards">
-          {productos.map((producto) => (
-            <div 
-              key={producto.ID_Producto} 
-              className="card"
-              onClick={handleProductClick}
-              style={{ cursor: "pointer" }}
-            >
-              <img
-                src={`http://localhost:3001/imagenes/${producto.imagen}`}
-                alt={producto.Nombre_producto}
-              />
 
-              <h3>{producto.Nombre_producto}</h3>
+          {productos.map((producto) => {
+            const imagen =
+              producto.imagen ||
+              producto.Imagen ||
+              producto.imagen_url ||
+              producto.url_imagen;
 
-              <p>{producto.Descripcion}</p>
+            return (
+              <div
+                key={producto.ID_Producto}
+                className="card"
+                onClick={handleProductClick}
+                style={{ cursor: "pointer" }}
+              >
+                <img
+                  src={getImagen(imagen)}
+                  alt={producto.Nombre_producto || "Imagen del producto"}
+                />
 
-              <strong>${producto.Precio}</strong>
+                <h3>{producto.Nombre_producto}</h3>
 
-              <button onClick={(e) => {
-                e.stopPropagation();
-                handleProductClick();
-              }}>
-                Ver más
-              </button>
-            </div>
-          ))}
+                <p>{producto.Descripcion}</p>
+
+                <strong>${producto.Precio}</strong>
+
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleProductClick();
+                  }}
+                >
+                  Ver más
+                </button>
+              </div>
+            );
+          })}
+
         </div>
+
       </section>
-      
+
       <Footer />
+
     </div>
   );
 }

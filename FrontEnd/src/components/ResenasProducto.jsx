@@ -1,6 +1,38 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config.js';
 import '../estilos/resenas.css';
+
+const PALABRAS_BLOQUEADAS = new Set([
+  'cabron',
+  'cabrón',
+  'estupido',
+  'estúpido',
+  'gonorrea',
+  'hijueputa',
+  'idiota',
+  'imbecil',
+  'imbécil',
+  'malparido',
+  'marica',
+  'maricon',
+  'maricón',
+  'mierda',
+  'pendejo',
+  'puta',
+  'puto',
+  'verga',
+]);
+
+const contienePalabrasBloqueadas = (texto) => {
+  const palabras = texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .match(/[a-z0-9]+/g) || [];
+
+  return palabras.some((palabra) => PALABRAS_BLOQUEADAS.has(palabra));
+};
 
 const ResenasProducto = ({ productoId, onCalificacionActualizada }) => {
   const [resenas, setResenas] = useState([]);
@@ -11,6 +43,17 @@ const ResenasProducto = ({ productoId, onCalificacionActualizada }) => {
   const [enviando, setEnviando] = useState(false);
   const [mensaje, setMensaje] = useState('');
 
+  const handleComentarioChange = (e) => {
+    const comentario = e.target.value;
+    setFormData((actual) => ({ ...actual, comentario }));
+
+    if (contienePalabrasBloqueadas(comentario)) {
+      setMensaje('Por favor, evita palabras ofensivas en tu reseña.');
+    } else if (mensaje === 'Por favor, evita palabras ofensivas en tu reseña.') {
+      setMensaje('');
+    }
+  };
+
   useEffect(() => {
     const user = localStorage.getItem('usuario');
     if (user) setUsuario(JSON.parse(user));
@@ -20,7 +63,7 @@ const ResenasProducto = ({ productoId, onCalificacionActualizada }) => {
 
   const cargarResenas = async () => {
     try {
-      const response = await axios.get(`http://localhost:3001/api/resenas/producto/${productoId}`);
+      const response = await axios.get(`${API_URL}/api/resenas/producto/${productoId}`);
       setResenas(response.data);
       setCargando(false);
     } catch (err) {
@@ -31,7 +74,7 @@ const ResenasProducto = ({ productoId, onCalificacionActualizada }) => {
 
   const cargarPromedio = async () => {
     try {
-      const response = await axios.get(`http://localhost:3001/api/resenas/producto/${productoId}/promedio`);
+      const response = await axios.get(`${API_URL}/api/resenas/producto/${productoId}/promedio`);
       setPromedio(response.data);
       if (onCalificacionActualizada) {
         onCalificacionActualizada(response.data.promedio, response.data.total);
@@ -54,10 +97,15 @@ const ResenasProducto = ({ productoId, onCalificacionActualizada }) => {
       return;
     }
 
+    if (contienePalabrasBloqueadas(formData.comentario)) {
+      setMensaje('Por favor, evita palabras ofensivas en tu reseña.');
+      return;
+    }
+
     setEnviando(true);
     try {
       const token = localStorage.getItem('token');
-      await axios.post('http://localhost:3001/api/resenas',
+      await axios.post(`${API_URL}/api/resenas`,
         { producto_id: productoId, calificacion: parseInt(formData.calificacion), comentario: formData.comentario },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -114,7 +162,7 @@ const ResenasProducto = ({ productoId, onCalificacionActualizada }) => {
           </div>
           <div className="comentario-input">
             <label>Comentario:</label>
-            <textarea name="comentario" value={formData.comentario} onChange={(e) => setFormData({...formData, comentario: e.target.value})} rows="4" placeholder="Cuéntanos tu experiencia..." required />
+            <textarea name="comentario" value={formData.comentario} onChange={handleComentarioChange} rows="4" placeholder="Cuéntanos tu experiencia..." required />
           </div>
           <button type="submit" disabled={enviando}>{enviando ? 'Enviando...' : 'Envia tu reseña'}</button>
         </form>

@@ -1,7 +1,10 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import axios from 'axios';
+import { API_URL } from '../config.js';
 
 const CarritoContext = createContext();
+const carritoVacio = { items: [], total: 0 };
+const obtenerToken = () => localStorage.getItem('token');
 
 export const useCarrito = () => {
   const context = useContext(CarritoContext);
@@ -12,67 +15,62 @@ export const useCarrito = () => {
 };
 
 export const CarritoProvider = ({ children }) => {
-  const [carrito, setCarrito] = useState({ items: [], total: 0 });
-  const [cargando, setCargando] = useState(false);
+  const [carrito, setCarrito] = useState(carritoVacio);
+  const [cargando, setCargando] = useState(() => Boolean(obtenerToken()));
 
-  const token = localStorage.getItem('token');
+  const obtenerCarrito = useCallback(async () => {
+    const token = obtenerToken();
+    if (!token) {
+      setCarrito(carritoVacio);
+      setCargando(false);
+      return;
+    }
 
-const obtenerCarrito = async () => {
-  if (!token) return;
-  
-  console.log("🟢 Obteniendo carrito...");
-  
-  try {
-    const res = await axios.get("http://localhost:3001/api/carrito", {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    console.log("✅ Carrito recibido:", res.data);
-    setCarrito(res.data);
-  } catch (error) {
-    console.error("❌ Error al obtener carrito:", error);
-  }
-};
+    setCargando(true);
+    try {
+      const res = await axios.get(`${API_URL}/api/carrito`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setCarrito(res.data);
+    } catch (error) {
+      console.error('Error al obtener carrito:', error);
+      if (error.response?.status === 401) setCarrito(carritoVacio);
+    } finally {
+      setCargando(false);
+    }
+  }, []);
 
-const agregarAlCarrito = async (productoId, cantidad = 1) => {
-  console.log("🟢 Llamando a agregarAlCarrito");
-  console.log("productoId:", productoId);
-  console.log("cantidad:", cantidad);
-  console.log("token:", token);
+  const agregarAlCarrito = async (productoId, cantidad = 1) => {
+    const token = obtenerToken();
+    if (!token) {
+      alert('Debes iniciar sesión para agregar productos al carrito');
+      return false;
+    }
 
-  if (!token) {
-    alert("Debes iniciar sesión para agregar productos al carrito");
-    return false;
-  }
-
-  try {
-    const response = await axios.post(
-      "http://localhost:3001/api/carrito/agregar",
-      { productoId, cantidad },
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-    
-    console.log("✅ Respuesta del servidor:", response.data);
-    
-    await obtenerCarrito(); // Recargar carrito después de agregar
-    
-    alert("Producto agregado al carrito");
-    return true;
-  } catch (error) {
-    console.error("❌ Error completo:", error);
-    console.error("❌ Response:", error.response?.data);
-    alert(error.response?.data?.message || "Error al agregar producto al carrito");
-    return false;
-  }
-};
+    try {
+      await axios.post(
+        `${API_URL}/api/carrito/agregar`,
+        { productoId, cantidad },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+      await obtenerCarrito();
+      alert('Producto agregado al carrito');
+      return true;
+    } catch (error) {
+      console.error('Error al agregar producto al carrito:', error);
+      alert(error.response?.data?.message || 'Error al agregar producto al carrito');
+      return false;
+    }
+  };
 
   const actualizarCantidad = async (itemId, cantidad) => {
+    const token = obtenerToken();
     if (!token) return;
 
     try {
-      await axios.put(`http://localhost:3001/api/carrito/actualizar/${itemId}`,
-        { cantidad },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
+      await axios.put(`${API_URL}/api/carrito/actualizar/${itemId}`, { cantidad }, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       await obtenerCarrito();
     } catch (error) {
       console.error('Error al actualizar cantidad:', error);
@@ -80,11 +78,12 @@ const agregarAlCarrito = async (productoId, cantidad = 1) => {
   };
 
   const eliminarDelCarrito = async (itemId) => {
+    const token = obtenerToken();
     if (!token) return;
 
     try {
-      await axios.delete(`http://localhost:3001/api/carrito/eliminar/${itemId}`, {
-        headers: { Authorization: `Bearer ${token}` }
+      await axios.delete(`${API_URL}/api/carrito/eliminar/${itemId}`, {
+        headers: { Authorization: `Bearer ${token}` },
       });
       await obtenerCarrito();
     } catch (error) {
@@ -93,21 +92,32 @@ const agregarAlCarrito = async (productoId, cantidad = 1) => {
   };
 
   const vaciarCarrito = async () => {
-  if (!token) return;
+    const token = obtenerToken();
+    if (!token) {
+      setCarrito(carritoVacio);
+      return;
+    }
 
-  try {
-    await axios.delete('http://localhost:3001/api/carrito/vaciar', {
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    setCarrito({ items: [], total: 0 });
-  } catch (error) {
-    console.error('Error al vaciar carrito:', error);
-  }
-};
+    try {
+      await axios.delete(`${API_URL}/api/carrito/vaciar`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      setCarrito(carritoVacio);
+    } catch (error) {
+      console.error('Error al vaciar carrito:', error);
+    }
+  };
 
   useEffect(() => {
-    obtenerCarrito();
-  }, [token]);
+    const sincronizarSesion = () => { void obtenerCarrito(); };
+    sincronizarSesion();
+    window.addEventListener('auth-change', sincronizarSesion);
+    window.addEventListener('storage', sincronizarSesion);
+    return () => {
+      window.removeEventListener('auth-change', sincronizarSesion);
+      window.removeEventListener('storage', sincronizarSesion);
+    };
+  }, [obtenerCarrito]);
 
   return (
     <CarritoContext.Provider value={{
@@ -117,9 +127,10 @@ const agregarAlCarrito = async (productoId, cantidad = 1) => {
       actualizarCantidad,
       eliminarDelCarrito,
       vaciarCarrito,
-      obtenerCarrito
+      obtenerCarrito,
     }}>
       {children}
     </CarritoContext.Provider>
   );
 };
+

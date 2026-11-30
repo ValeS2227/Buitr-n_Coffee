@@ -2,6 +2,7 @@ import { useCarrito } from "../context/CarritoContext";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import axios from "axios";
+import { API_URL, getImagen } from "../config.js";
 import Footer from "../components/Footer";
 import "../estilos/carrito.css";
 import { PDFDownloadLink } from '@react-pdf/renderer';
@@ -20,8 +21,9 @@ function Carrito() {
 
   const token = localStorage.getItem('token');
 
-  const subtotal = carrito.total;
-  const total = subtotal; // No hay envío
+  const subtotal = Number(carrito.total) || 0;
+  const costoEnvio = subtotal >= 50000 ? 0 : 5000;
+  const total = subtotal + costoEnvio;
 
   const handleProcederPago = async () => {
     if (!token) {
@@ -31,7 +33,7 @@ function Carrito() {
     }
 
     try {
-      const usuarioRes = await axios.get("http://localhost:3001/api/auth/perfil", {
+      const usuarioRes = await axios.get(`${API_URL}/api/auth/perfil`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUsuario(usuarioRes.data);
@@ -58,25 +60,19 @@ function Carrito() {
     try {
       const pedidoData = {
         ID_Usuario: usuario.ID_Usuario,
-        items: carrito.items.map(item => ({
-          ID_Producto: item.ID_Producto,
-          Nombre_producto: item.Nombre_producto,
-          Cantidad: item.Cantidad,
-          PrecioUnitario: item.Precio
-        })),
-        subtotal: subtotal,
-        total: total
+        metodoPago,
       };
 
-      const pedidoRes = await axios.post("http://localhost:3001/api/pedidos", pedidoData, {
+      const pedidoRes = await axios.post(`${API_URL}/api/pedidos`, pedidoData, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      const pedido = pedidoRes.data.pedido || {};
 
       setPedidoCompletado({
         id: pedidoRes.data.ID_Pedido,
         items: carrito.items,
-        subtotal: subtotal,
-        total: total,
+        subtotal: Number(pedido.subtotal ?? subtotal),
+        total: Number(pedido.total ?? total),
         fecha: new Date().toISOString(),
         fecha_limite: pedidoRes.data.fecha_limite,
         metodoPago: metodoPago
@@ -106,6 +102,8 @@ function Carrito() {
             <p>Tu pedido ha sido procesado correctamente.</p>
             <p><strong>Número de pedido:</strong> #{pedidoCompletado.id}</p>
             <p><strong>Fecha límite de pago:</strong> {new Date(pedidoCompletado.fecha_limite).toLocaleString()}</p>
+            <p><strong>Subtotal:</strong> ${Number(pedidoCompletado.subtotal).toLocaleString()}</p>
+            <p><strong>Total:</strong> ${Number(pedidoCompletado.total).toLocaleString()}</p>
             
             <div className="recibo-actions">
               <PDFDownloadLink
@@ -193,9 +191,12 @@ function Carrito() {
                   <tr key={item.ID_Carrito}>
                     <td className="producto-info">
                       <img 
-                        src={`http://localhost:3001/imagenes/${item.imagen}`} 
+                        src={getImagen(item.imagen || item.Imagen || item.imagen_url || item.url_imagen)}
                         alt={item.Nombre_producto}
-                        onError={(e) => e.target.src = 'https://via.placeholder.com/80'}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = "/sin-imagen.svg";
+                        }}
                       />
                       <div>
                         <h3>{item.Nombre_producto}</h3>
@@ -233,13 +234,29 @@ function Carrito() {
               <span>Subtotal:</span>
               <span>${subtotal.toLocaleString()}</span>
             </div>
+            <div className="resumen-linea">
+              <span>Envío:</span>
+              <span>{costoEnvio === 0 ? "Gratis" : `$${costoEnvio.toLocaleString()}`}</span>
+            </div>
             <div className="resumen-linea total">
               <span>Total:</span>
               <span>${total.toLocaleString()}</span>
             </div>
 
+            <button
+              type="button"
+              className="btn-epayco"
+              onClick={() => navigate("/pago")}
+              disabled={procesando}
+            >
+              Pagar en línea con ePayco (PSE)
+            </button>
+
             {!mostrarFormulario ? (
-              <button onClick={handleProcederPago} className="btn-primary btn-checkout">
+              <button
+                onClick={handleProcederPago}
+                className="btn-primary btn-checkout"
+              >
                 Continuar con el Pedido
               </button>
             ) : (
@@ -288,3 +305,5 @@ function Carrito() {
 }
 
 export default Carrito;
+
+

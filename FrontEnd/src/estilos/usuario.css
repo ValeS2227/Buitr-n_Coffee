@@ -2,7 +2,7 @@
 
 .usuario-page {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: #FFFBF2;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
@@ -18,7 +18,7 @@
 }
 
 .btn-regresar {
-  background: #6c757d;
+  background: #7D6E66;
   color: white;
   border: none;
   padding: 8px 20px;
@@ -58,7 +58,7 @@
 
 .perfil-container h1 {
   font-size: 28px;
-  color: #2c3e50;
+  color: #4E342E;
   margin-bottom: 25px;
   font-weight: 500;
 }
@@ -68,7 +68,7 @@
   display: flex;
   gap: 8px;
   margin-bottom: 30px;
-  border-bottom: 2px solid #e9ecef;
+  border-bottom: 2px solid #FFEFE0;
 }
 
 .tab-btn {
@@ -78,20 +78,20 @@
   font-size: 15px;
   font-weight: 500;
   cursor: pointer;
-  color: #6c757d;
+  color: #7D6E66;
   transition: all 0.25s ease;
   border-radius: 8px 8px 0 0;
   position: relative;
 }
 
 .tab-btn:hover {
-  color: #2c3e50;
+  color: #4E342E;
   background: #f0f2f5;
 }
 
 .tab-btn.active {
-  color: #2c3e50;
-  background: #f8f9fa;
+  color: #4E342E;
+  background: #FFFBF2;
 }
 
 .tab-btn.active::after {
@@ -101,7 +101,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: #2c3e50;
+  background: #4E342E;
 }
 
 /* Tarjeta de perfil */
@@ -116,10 +116,10 @@
 
 /* Sección de foto */
 .foto-section {
-  background: #f8f9fa;
+  background: #FFFBF2;
   padding: 40px 30px;
   text-align: center;
-  border-right: 1px solid #e9ecef;
+  border-right: 1px solid #FFEFE0;
   min-width: 220px;
 }
 
@@ -174,7 +174,7 @@
 
 .campo-formulario input:focus {
   outline: none;
-  border-color: #2c3e50;
+  border-color: #4E342E;
   box-shadow: 0 0 0 3px rgba(44, 62, 80, 0.1);
 }
 
@@ -223,7 +223,7 @@
   
   .foto-section {
     border-right: none;
-    border-bottom: 1px solid #e9ecef;
+    border-bottom: 1px solid #FFEFE0;
     padding: 30px;
   }
   

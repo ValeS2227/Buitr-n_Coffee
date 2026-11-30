@@ -1,8 +1,8 @@
-/* productoDetalle.css - Versión completa */
+/* productodetalle.css - Versión completa */
 
 .producto-detalle {
   min-height: 100vh;
-  background: #f5f7fa;
+  background: #FFFBF2;
 }
 
 /* Contenedor principal */
@@ -45,7 +45,7 @@
 
 .detalle-info h1 {
   font-size: 28px;
-  color: #2c3e50;
+  color: #4E342E;
   margin: 0;
   font-weight: 600;
 }
@@ -65,29 +65,29 @@
 }
 
 .producto-calificacion .estrella-llena {
-  color: #f39c12;
+  color: #FFAB40;
   font-size: 18px;
 }
 
 .producto-calificacion .estrella-vacia {
-  color: #ddd;
+  color: #E8D8CA;
   font-size: 18px;
 }
 
 .calificacion-numero {
   font-weight: bold;
-  color: #2c3e50;
+  color: #4E342E;
   font-size: 16px;
 }
 
 .producto-calificacion .total-resenas {
-  color: #6c757d;
+  color: #7D6E66;
   font-size: 13px;
 }
 
 /* Descripción */
 .detalle-descripcion {
-  color: #495057;
+  color: #7D6E66;
   line-height: 1.6;
   font-size: 16px;
   margin: 10px 0;
@@ -95,13 +95,13 @@
 
 /* Categoría y stock */
 .detalle-categoria {
-  color: #6c757d;
+  color: #7D6E66;
   font-size: 14px;
   margin: 5px 0;
 }
 
 .detalle-stock {
-  color: #6c757d;
+  color: #7D6E66;
   font-size: 14px;
   margin: 5px 0;
 }
@@ -110,7 +110,7 @@
 .detalle-precio {
   font-size: 32px;
   font-weight: bold;
-  color: #c0392b;
+  color: #F9A15E;
   margin: 15px 0;
 }
 
@@ -124,13 +124,13 @@
 
 .detalle-cantidad label {
   font-weight: 500;
-  color: #2c3e50;
+  color: #4E342E;
 }
 
 .detalle-cantidad input {
   width: 80px;
   padding: 10px;
-  border: 1px solid #ced4da;
+  border: 1px solid #E8D8CA;
   border-radius: 8px;
   font-size: 16px;
   text-align: center;
@@ -138,7 +138,7 @@
 
 /* Botón agregar al carrito */
 .btn-agregar-carrito {
-  background: #c0392b;
+  background: #F9A15E;
   color: white;
   border: none;
   padding: 14px 30px;
@@ -156,12 +156,24 @@
   box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
+.btn-agregar-carrito:focus-visible {
+  outline: 3px solid rgba(78, 52, 46, 0.45);
+  outline-offset: 3px;
+}
+
+.btn-agregar-carrito:disabled {
+  background: #a99a90;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
+}
+
 /* Loading */
 .loading {
   text-align: center;
   padding: 80px;
   font-size: 18px;
-  color: #6c757d;
+  color: #7D6E66;
 }
 
 /* Responsive */

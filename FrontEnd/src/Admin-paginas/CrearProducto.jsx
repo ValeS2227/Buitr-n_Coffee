@@ -1,45 +1,60 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL, getImagen } from '../config';
 import './estilos-admin/CrearProducto.css';
+
+const FORM_INICIAL = {
+  Nombre_producto: '',
+  Descripcion: '',
+  Categoria: '',
+  Precio: '',
+  Stock: '',
+  imagen: ''
+};
 
 const CrearProducto = () => {
   const navigate = useNavigate();
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState('');
   const [exito, setExito] = useState('');
-  const [proveedores, setProveedores] = useState([]);
-  const [cargandoProveedores, setCargandoProveedores] = useState(true);
-  
-  const [formData, setFormData] = useState({
-    Nombre_producto: '',
-    Descripcion: '',
-    Categoria: '',
-    Precio: '',
-    Stock: '',
-    imagen: '',
-    ID_Proveedor: ''
-  });
+  const [formData, setFormData] = useState(FORM_INICIAL);
+  const [archivoImagen, setArchivoImagen] = useState(null);
+  const [vistaPreviaImagen, setVistaPreviaImagen] = useState('');
+  const inputImagenRef = useRef(null);
 
   useEffect(() => {
-    obtenerProveedores();
-  }, []);
-
-  const obtenerProveedores = async () => {
-    try {
-      const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:3001/api/auth/proveedores', {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      setProveedores(response.data);
-      setCargandoProveedores(false);
-    } catch (err) {
-      console.error('Error al obtener proveedores:', err);
-      setError('Error al cargar la lista de proveedores');
-      setCargandoProveedores(false);
+    if (!archivoImagen) {
+      setVistaPreviaImagen('');
+      return undefined;
     }
+
+    const url = URL.createObjectURL(archivoImagen);
+    setVistaPreviaImagen(url);
+    return () => URL.revokeObjectURL(url);
+  }, [archivoImagen]);
+
+  const handleImagenChange = (e) => {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+
+    const tiposPermitidos = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+    if (!tiposPermitidos.includes(archivo.type)) {
+      setError('Selecciona una imagen JPG, PNG, WEBP o AVIF');
+      setArchivoImagen(null);
+      e.target.value = '';
+      return;
+    }
+    if (archivo.size > 10 * 1024 * 1024) {
+      setError('La imagen debe pesar máximo 10 MB');
+      setArchivoImagen(null);
+      e.target.value = '';
+      return;
+    }
+
+    setError('');
+    setArchivoImagen(archivo);
+    setFormData((actual) => ({ ...actual, imagen: '' }));
   };
 
   const handleChange = (e) => {
@@ -67,13 +82,19 @@ const CrearProducto = () => {
       return;
     }
 
-    if (!formData.Precio || formData.Precio <= 0) {
+    if (!formData.Precio || Number(formData.Precio) <= 0) {
       setError('El precio debe ser mayor a 0');
       setCargando(false);
       return;
     }
 
-    if (formData.Stock < 0) {
+    if (!archivoImagen && !formData.imagen.trim()) {
+      setError('Selecciona una imagen para el producto');
+      setCargando(false);
+      return;
+    }
+
+    if (Number(formData.Stock) < 0) {
       setError('El stock no puede ser negativo');
       setCargando(false);
       return;
@@ -81,35 +102,48 @@ const CrearProducto = () => {
 
     try {
       const token = localStorage.getItem('token');
-      
-      const response = await axios.post(
-        'http://localhost:3001/api/productos',
-        formData,
-        {
+      let imagen = formData.imagen.trim();
+
+      if (archivoImagen) {
+        const respuestaImagen = await axios.post(`${API_URL}/api/productos/imagen`, archivoImagen, {
           headers: {
-            Authorization: `Bearer ${token}`
+            Authorization: `Bearer ${token}`,
+            'Content-Type': archivoImagen.type
           }
+        });
+        imagen = respuestaImagen.data.path;
+      }
+
+      const payload = {
+        ...formData,
+        imagen: imagen || null,
+        Precio: Number(formData.Precio),
+        Stock: Number(formData.Stock)
+      };
+await axios.post(`${API_URL}/api/productos`, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`
         }
-      );
+      });
 
       setExito('Producto creado correctamente');
-      
+      setArchivoImagen(null);
+      if (inputImagenRef.current) inputImagenRef.current.value = '';
+
       setTimeout(() => {
-        setFormData({
-          Nombre_producto: '',
-          Descripcion: '',
-          Categoria: '',
-          Precio: '',
-          Stock: '',
-          imagen: '',
-          ID_Proveedor: ''
-        });
+        setFormData(FORM_INICIAL);
         setExito('');
       }, 2000);
-      
+
     } catch (err) {
-      console.error('Error al crear producto:', err);
-      setError(err.response?.data?.message || 'Error al crear el producto');
+      console.error('Error al crear producto:', err.response?.data || err);
+      console.error('Status:', err.response?.status, '| URL:', err.config?.url);
+      setError(
+        err.response?.data?.detalle ||
+        err.response?.data?.message ||
+        err.response?.data?.error ||
+        'Error al crear el producto'
+      );
     } finally {
       setCargando(false);
     }
@@ -120,15 +154,9 @@ const CrearProducto = () => {
   };
 
   const limpiarFormulario = () => {
-    setFormData({
-      Nombre_producto: '',
-      Descripcion: '',
-      Categoria: '',
-      Precio: '',
-      Stock: '',
-      imagen: '',
-      ID_Proveedor: ''
-    });
+    setFormData(FORM_INICIAL);
+    setArchivoImagen(null);
+    if (inputImagenRef.current) inputImagenRef.current.value = '';
     setError('');
     setExito('');
   };
@@ -218,50 +246,29 @@ const CrearProducto = () => {
             </div>
 
             <div className="form-group">
-              <label>Imagen (nombre del archivo)</label>
+              <label htmlFor="imagen-producto">Imagen del producto *</label>
               <input
-                type="text"
-                name="imagen"
-                value={formData.imagen}
-                onChange={handleChange}
-                placeholder="Ej: cafe-premium.jpg"
+                ref={inputImagenRef}
+                id="imagen-producto"
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                onChange={handleImagenChange}
               />
-              <small>La imagen debe estar en la carpeta /imagenes del servidor</small>
+              <small>Selecciona una imagen JPG, PNG, WEBP o AVIF (máximo 10 MB). Se guardará en Supabase Storage.</small>
+              {archivoImagen && <small className="archivo-seleccionado">Imagen seleccionada: {archivoImagen.name}</small>}
             </div>
           </div>
 
-          {/* Campo de Proveedor */}
-          <div className="form-group">
-            <label>Proveedor</label>
-            {cargandoProveedores ? (
-              <div className="loading-proveedores">Cargando proveedores...</div>
-            ) : (
-              <select
-                name="ID_Proveedor"
-                value={formData.ID_Proveedor}
-                onChange={handleChange}
-              >
-                <option value="">Seleccionar proveedor (opcional)</option>
-                {proveedores.map((proveedor) => (
-                  <option key={proveedor.ID_Usuario} value={proveedor.ID_Usuario}>
-                    {proveedor.Nombre_usuario} {proveedor.Apellido} - {proveedor.Correo}
-                  </option>
-                ))}
-              </select>
-            )}
-            <small>Selecciona el proveedor que suministra este producto</small>
-          </div>
-
           <div className="form-buttons">
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn-crear-form"
               disabled={cargando}
             >
               {cargando ? 'Creando...' : 'Crear Producto'}
             </button>
-            <button 
-              type="button" 
+            <button
+              type="button"
               className="btn-limpiar"
               onClick={limpiarFormulario}
             >
@@ -271,18 +278,18 @@ const CrearProducto = () => {
         </form>
 
         {/* Vista previa */}
-        {formData.Nombre_producto && (
+        {(formData.Nombre_producto || vistaPreviaImagen) && (
           <div className="vista-previa">
             <h3>Vista previa</h3>
             <div className="previa-card">
               <div className="previa-imagen">
-                {formData.imagen ? (
-                  <img 
-                    src={`http://localhost:3001/imagenes/${formData.imagen}`} 
+                {vistaPreviaImagen || formData.imagen ? (
+                  <img
+                    src={vistaPreviaImagen || getImagen(formData.imagen)}
                     alt={formData.Nombre_producto}
                     onError={(e) => {
                       e.target.onerror = null;
-                      e.target.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 24 24" fill="none" stroke="%23999"%3E%3Crect x="2" y="2" width="20" height="20"%3E%3C/rect%3E%3C/svg%3E';
+                      e.target.src = '/sin-imagen.svg';
                     }}
                   />
                 ) : (
@@ -290,17 +297,17 @@ const CrearProducto = () => {
                 )}
               </div>
               <div className="previa-info">
-                <div className="previa-nombre">{formData.Nombre_producto || 'Nombre del producto'}</div>
+                <div className="previa-nombre">{formData.Nombre_producto}</div>
                 <div className="previa-categoria">{formData.Categoria || 'Categoría'}</div>
-                <div className="previa-precio">${Number(formData.Precio).toLocaleString() || '0'}</div>
+                <div className="previa-precio">
+                  ${Number(formData.Precio || 0).toLocaleString()}
+                </div>
                 <div className="previa-stock">Stock: {formData.Stock || '0'} unidades</div>
-                {formData.ID_Proveedor && (
-                  <div className="previa-proveedor">
-                    Proveedor: {proveedores.find(p => p.ID_Usuario == formData.ID_Proveedor)?.Nombre_usuario || 'Seleccionado'}
-                  </div>
-                )}
                 {formData.Descripcion && (
-                  <div className="previa-descripcion">{formData.Descripcion.substring(0, 100)}...</div>
+                  <div className="previa-descripcion">
+                    {formData.Descripcion.substring(0, 100)}
+                    {formData.Descripcion.length > 100 ? '...' : ''}
+                  </div>
                 )}
               </div>
             </div>

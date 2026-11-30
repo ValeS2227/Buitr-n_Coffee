@@ -20,7 +20,7 @@
 .pqrs-hero-content h1 {
   font-size: 2.5rem;
   margin-bottom: 1rem;
-  color: #c9a87b;
+  color: #F9A15E;
 }
 
 .pqrs-hero-content p {
@@ -29,7 +29,7 @@
 
 .form-section {
   padding: 5rem 0;
-  background-color: #f9f5f0;
+  background-color: #FFF8EF;
   flex: 1;
 }
 
@@ -52,12 +52,12 @@
 }
 
 .form-header h2 {
-  color: #2c1810;
+  color: #4E342E;
   margin-bottom: 0.5rem;
 }
 
 .user-info-badge {
-  background-color: #f0f0f0;
+  background-color: #FFF8EF;
   padding: 0.8rem;
   border-radius: 8px;
   margin-top: 1rem;
@@ -68,12 +68,12 @@
 }
 
 .user-info-badge i {
-  color: #c9a87b;
+  color: #F9A15E;
   font-size: 1.2rem;
 }
 
 .user-info-badge strong {
-  color: #2c1810;
+  color: #4E342E;
 }
 
 /* Alertas */
@@ -199,12 +199,12 @@
 
 .form-group label {
   font-weight: bold;
-  color: #2c1810;
+  color: #4E342E;
 }
 
 .form-control {
   padding: 0.8rem;
-  border: 1px solid #ddd;
+  border: 1px solid #E8D8CA;
   border-radius: 8px;
   font-size: 1rem;
   transition: border-color 0.3s ease;
@@ -213,11 +213,11 @@
 
 .form-control:focus {
   outline: none;
-  border-color: #c9a87b;
+  border-color: #F9A15E;
 }
 
 .form-control:disabled {
-  background-color: #f5f5f5;
+  background-color: #FFFBF2;
   cursor: not-allowed;
 }
 
@@ -234,7 +234,7 @@ textarea.form-control {
 .link-button {
   background: none;
   border: none;
-  color: #c9a87b;
+  color: #F9A15E;
   cursor: pointer;
   text-decoration: underline;
   font-weight: bold;
@@ -244,7 +244,7 @@ textarea.form-control {
 }
 
 .link-button:hover {
-  color: #b88a5a;
+  color: #F9A15E;
 }
 
 .form-buttons {
@@ -265,21 +265,21 @@ textarea.form-control {
 }
 
 .btn-cancel {
-  background-color: #f0f0f0;
-  color: #4a3428;
+  background-color: #FFF8EF;
+  color: #4E342E;
 }
 
 .btn-cancel:hover {
-  background-color: #e0e0e0;
+  background-color: #E8D8CA;
 }
 
 .btn-submit {
-  background-color: #c9a87b;
-  color: #2c1810;
+  background-color: #F9A15E;
+  color: #4E342E;
 }
 
 .btn-submit:hover:not(:disabled) {
-  background-color: #b88a5a;
+  background-color: #F9A15E;
   transform: translateY(-2px);
 }
 
@@ -294,7 +294,7 @@ textarea.form-control {
 
 /* Footer */
 .footer {
-  background-color: #2c1810;
+  background-color: #4E342E;
   color: white;
   text-align: center;
   padding: 1.5rem;

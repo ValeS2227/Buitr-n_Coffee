@@ -25,7 +25,7 @@
 .hero-content h1 {
   font-size: 3rem;
   margin-bottom: 1rem;
-  color: #c9a87b;
+  color: #F9A15E;
 }
 
 .hero-content p {
@@ -35,7 +35,7 @@
 /* Historia Section */
 .historia-section {
   padding: 5rem 0;
-  background-color: #f9f5f0;
+  background-color: #FFF8EF;
 }
 
 .historia-content {
@@ -46,13 +46,13 @@
 }
 
 .historia-texto h2 {
-  color: #2c1810;
+  color: #4E342E;
   font-size: 2rem;
   margin-bottom: 1.5rem;
 }
 
 .historia-texto p {
-  color: #4a3428;
+  color: #4E342E;
   line-height: 1.8;
   margin-bottom: 1rem;
 }
@@ -78,7 +78,7 @@
 .mvv-card {
   text-align: center;
   padding: 2rem;
-  background: #f9f5f0;
+  background: #FFF8EF;
   border-radius: 10px;
   transition: transform 0.3s ease;
 }
@@ -93,7 +93,7 @@
 }
 
 .mvv-card h3 {
-  color: #c9a87b;
+  color: #F9A15E;
   margin-bottom: 1rem;
 }
 
@@ -106,19 +106,19 @@
 
 .mvv-card ul li {
   margin: 0.5rem 0;
-  color: #4a3428;
+  color: #4E342E;
 }
 
 /* Nuestro Café */
 .cafe-section {
   padding: 5rem 0;
-  background-color: #2c1810;
+  background-color: #4E342E;
   color: white;
 }
 
 .cafe-section h2 {
   text-align: center;
-  color: #c9a87b;
+  color: #F9A15E;
   font-size: 2rem;
   margin-bottom: 3rem;
 }
@@ -140,19 +140,19 @@
 }
 
 .cafe-item h3 {
-  color: #c9a87b;
+  color: #F9A15E;
   margin-bottom: 1rem;
 }
 
 /* Equipo Section */
 .equipo-section {
   padding: 5rem 0;
-  background-color: #f9f5f0;
+  background-color: #FFF8EF;
 }
 
 .equipo-section h2 {
   text-align: center;
-  color: #2c1810;
+  color: #4E342E;
   font-size: 2rem;
   margin-bottom: 3rem;
 }
@@ -191,17 +191,17 @@
 }
 
 .equipo-card h3 {
-  color: #2c1810;
+  color: #4E342E;
   margin: 1rem 0 0.5rem;
 }
 
 .equipo-card p {
-  color: #c9a87b;
+  color: #F9A15E;
   font-weight: bold;
 }
 
 .equipo-descripcion {
-  color: #4a3428 !important;
+  color: #4E342E !important;
   font-weight: normal !important;
   padding: 0 1rem 1rem;
 }
@@ -209,7 +209,7 @@
 /* CTA Section */
 .cta-section {
   padding: 5rem 0;
-  background: linear-gradient(135deg, #c9a87b, #2c1810);
+  background: linear-gradient(135deg, #F9A15E, #4E342E);
   text-align: center;
   color: white;
 }
@@ -226,7 +226,7 @@
 
 .btn-primary {
   background-color: #fff;
-  color: #2c1810;
+  color: #4E342E;
   border: none;
   padding: 1rem 2rem;
   font-size: 1rem;

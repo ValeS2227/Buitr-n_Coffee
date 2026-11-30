@@ -8,12 +8,12 @@
 .resenas-header {
   margin-bottom: 25px;
   padding-bottom: 15px;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid #FFEFE0;
 }
 
 .resenas-header h3 {
   font-size: 20px;
-  color: #2c3e50;
+  color: #4E342E;
   margin-bottom: 10px;
 }
 
@@ -25,28 +25,28 @@
 }
 
 .estrella-llena {
-  color: #f39c12;
+  color: #FFAB40;
   font-size: 18px;
 }
 
 .estrella-vacia {
-  color: #ddd;
+  color: #E8D8CA;
   font-size: 18px;
 }
 
 .promedio-numero {
   font-size: 18px;
   font-weight: bold;
-  color: #2c3e50;
+  color: #4E342E;
 }
 
 .total-resenas {
-  color: #6c757d;
+  color: #7D6E66;
   font-size: 14px;
 }
 
 .agregar-resena {
-  background: #f8f9fa;
+  background: #FFFBF2;
   padding: 20px;
   border-radius: 12px;
   margin-bottom: 30px;
@@ -54,7 +54,7 @@
 
 .agregar-resena h4 {
   margin-bottom: 15px;
-  color: #2c3e50;
+  color: #4E342E;
 }
 
 .mensaje-resena {
@@ -79,7 +79,7 @@
 
 .calificacion-input select {
   padding: 8px 12px;
-  border: 1px solid #ced4da;
+  border: 1px solid #E8D8CA;
   border-radius: 6px;
   width: 200px;
 }
@@ -87,13 +87,13 @@
 .comentario-input textarea {
   width: 100%;
   padding: 10px;
-  border: 1px solid #ced4da;
+  border: 1px solid #E8D8CA;
   border-radius: 8px;
   resize: vertical;
 }
 
 .agregar-resena button {
-  background: #c0392b;
+  background: #F9A15E;
   color: white;
   border: none;
   padding: 10px 25px;
@@ -107,7 +107,7 @@
 
 .resena-card {
   background: white;
-  border: 1px solid #e9ecef;
+  border: 1px solid #FFEFE0;
   border-radius: 10px;
   padding: 15px;
   margin-bottom: 15px;
@@ -122,12 +122,12 @@
 }
 
 .resena-fecha {
-  color: #6c757d;
+  color: #7D6E66;
   font-size: 12px;
 }
 
 .resena-comentario {
-  color: #495057;
+  color: #7D6E66;
   line-height: 1.5;
   margin: 0;
 }
@@ -135,8 +135,8 @@
 .sin-resenas {
   text-align: center;
   padding: 30px;
-  color: #6c757d;
-  background: #f8f9fa;
+  color: #7D6E66;
+  background: #FFFBF2;
   border-radius: 8px;
 }
 

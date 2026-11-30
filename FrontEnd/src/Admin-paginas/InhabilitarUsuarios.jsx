@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
+import { API_URL } from '../config.js';
 import './estilos-admin/InhabilitarUsuarios.css';
 
 const InhabilitarUsuarios = () => {
@@ -18,7 +19,7 @@ const InhabilitarUsuarios = () => {
   const obtenerUsuarios = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get('http://localhost:3001/api/auth/usuarios', {
+      const response = await axios.get(`${API_URL}/api/auth/usuarios`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -38,7 +39,7 @@ const InhabilitarUsuarios = () => {
         const token = localStorage.getItem('token');
         
         await axios.patch(
-          `http://localhost:3001/api/auth/usuarios/${id}/inhabilitar`,
+          `${API_URL}/api/auth/usuarios/${id}/inhabilitar`,
           {},
           {
             headers: {
@@ -65,7 +66,7 @@ const InhabilitarUsuarios = () => {
         const token = localStorage.getItem('token');
         
         await axios.patch(
-          `http://localhost:3001/api/auth/usuarios/${id}/habilitar`,
+          `${API_URL}/api/auth/usuarios/${id}/habilitar`,
           {},
           {
             headers: {
@@ -90,23 +91,23 @@ const InhabilitarUsuarios = () => {
     navigate('/admin');
   };
 
+  // Estado es booleano en Supabase (true/false), no 1/0 como en MySQL
   const usuariosFiltrados = () => {
     if (filtro === 'activos') {
-      return usuarios.filter(u => u.Estado === 1);
+      return usuarios.filter(u => u.Estado === true);
     } else if (filtro === 'inhabilitados') {
-      return usuarios.filter(u => u.Estado === 0);
+      return usuarios.filter(u => u.Estado === false);
     }
     return usuarios;
   };
 
+  // 1 = Usuario, 2 = Administrador
   const getRolBadge = (rol) => {
     switch(rol) {
-      case 1:
-        return <span className="badge-admin">Administrador</span>;
       case 2:
+        return <span className="badge-admin">Administrador</span>;
+      case 1:
         return <span className="badge-usuario">Usuario</span>;
-      case 3:
-        return <span className="badge-proveedor">Proveedor</span>;
       default:
         return <span className="badge-default">{rol}</span>;
     }
@@ -121,8 +122,8 @@ const InhabilitarUsuarios = () => {
   }
 
   const usuariosMostrar = usuariosFiltrados();
-  const usuariosActivos = usuarios.filter(u => u.Estado === 1).length;
-  const usuariosInhabilitados = usuarios.filter(u => u.Estado === 0).length;
+  const usuariosActivos = usuarios.filter(u => u.Estado === true).length;
+  const usuariosInhabilitados = usuarios.filter(u => u.Estado === false).length;
 
   return (
     <div className="inhabilitar-usuarios-container">
@@ -197,7 +198,7 @@ const InhabilitarUsuarios = () => {
               </tr>
             ) : (
               usuariosMostrar.map((usuario) => (
-                <tr key={usuario.ID_Usuario} className={usuario.Estado === 0 ? 'inhabilitado' : ''}>
+                <tr key={usuario.ID_Usuario} className={usuario.Estado === false ? 'inhabilitado' : ''}>
                   <td>{usuario.ID_Usuario}</td>
                   <td className="usuario-nombre">{usuario.Nombre_usuario}</td>
                   <td>{usuario.Apellido}</td>
@@ -206,12 +207,12 @@ const InhabilitarUsuarios = () => {
                   <td>{usuario.Telefono}</td>
                   <td>{getRolBadge(usuario.ID_Rol)}</td>
                   <td>
-                    <span className={`estado-badge ${usuario.Estado === 1 ? 'activo' : 'inhabilitado'}`}>
-                      {usuario.Estado === 1 ? 'Activo' : 'Inhabilitado'}
+                    <span className={`estado-badge ${usuario.Estado === true ? 'activo' : 'inhabilitado'}`}>
+                      {usuario.Estado === true ? 'Activo' : 'Inhabilitado'}
                     </span>
                   </td>
                   <td>
-                    {usuario.Estado === 1 ? (
+                    {usuario.Estado === true ? (
                       <button 
                         className="btn-inhabilitar-accion"
                         onClick={() => inhabilitarUsuario(usuario.ID_Usuario, usuario.Nombre_usuario)}

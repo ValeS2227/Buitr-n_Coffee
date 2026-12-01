@@ -67,6 +67,7 @@ router.post("/register", async (req, res) => {
         Correo,
         Documento,
         Telefono,
+        Direccion,
         Clave,
     } = req.body;
 
@@ -92,10 +93,20 @@ router.post("/register", async (req, res) => {
     const correo = Correo.trim().toLowerCase();
     const documento = Documento.trim();
     const telefono = Telefono.trim();
+    const direccion = typeof Direccion === "string" ? Direccion.trim() : "";
 
-    if (Clave.length < 6) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) {
+        return res.status(400).json({ message: "Ingresa un correo electrónico válido" });
+    }
+    if (!/^\d{5,11}$/.test(documento)) {
+        return res.status(400).json({ message: "El documento debe tener entre 5 y 11 dígitos" });
+    }
+    if (!/^\d{10}$/.test(telefono)) {
+        return res.status(400).json({ message: "El teléfono debe tener 10 dígitos" });
+    }
+    if (Clave.length < 8) {
         return res.status(400).json({
-            message: "La contraseña debe tener mínimo 6 caracteres",
+            message: "La contraseña debe tener mínimo 8 caracteres",
         });
     }
 
@@ -132,19 +143,18 @@ router.post("/register", async (req, res) => {
         }
 
         // --------------------------------------------------
-        // 2. Consumir una verificación de correo válida
+        // 2. Validar el código sin consumirlo, para permitir reintentar si falla Auth.
         // --------------------------------------------------
 
         const {
-            data: verificacionConsumida,
+            data: verificacionValida,
             error: errorVerificacion,
         } = await supabase
             .from("verificaciones_email")
-            .update({ verificado: false, intentos: 0 })
+            .select("correo")
             .eq("correo", correo)
             .eq("verificado", true)
             .gt("fecha_expiracion", new Date().toISOString())
-            .select("correo")
             .maybeSingle();
 
         if (errorVerificacion) {
@@ -154,7 +164,7 @@ router.post("/register", async (req, res) => {
             });
         }
 
-        if (!verificacionConsumida) {
+        if (!verificacionValida) {
             return res.status(403).json({
                 message: "Verifica tu correo antes de crear la cuenta",
             });
@@ -164,7 +174,7 @@ router.post("/register", async (req, res) => {
         // 3. Crear cuenta confirmada en SUPABASE AUTH
         // --------------------------------------------------
 
-        const {
+        let {
             data: authData,
             error: authError,
         } = await supabase.auth.admin.createUser({
@@ -172,6 +182,26 @@ router.post("/register", async (req, res) => {
             password: Clave,
             email_confirm: true,
         });
+
+        if (authError && /already registered|already exists/i.test(authError.message || "")) {
+            const { data: usuariosAuth, error: errorLista } = await supabase.auth.admin.listUsers({
+                page: 1,
+                perPage: 1000,
+            });
+            const usuarioAuthExistente = usuariosAuth?.users?.find(
+                (usuario) => usuario.email?.toLowerCase() === correo,
+            );
+            if (!errorLista && usuarioAuthExistente) {
+                const { data: usuarioActualizado, error: errorActualizar } = await supabase.auth.admin.updateUserById(
+                    usuarioAuthExistente.id,
+                    { password: Clave, email_confirm: true },
+                );
+                if (!errorActualizar) {
+                    authData = { user: usuarioActualizado.user || usuarioAuthExistente };
+                    authError = null;
+                }
+            }
+        }
 
         if (authError) {
             console.error(
@@ -218,6 +248,7 @@ router.post("/register", async (req, res) => {
                 correo: correo,
                 documento: documento,
                 telefono: telefono,
+                direccion: direccion || null,
                 clave: passwordHash,
                 auth_user_id: authUserId,
                 id_rol: 1,
@@ -243,6 +274,27 @@ router.post("/register", async (req, res) => {
             return res.status(500).json({
                 message:
                     "No se pudo crear el perfil del usuario",
+            });
+        }
+
+        const { data: verificacionConsumida, error: errorConsumo } = await supabase
+            .from("verificaciones_email")
+            .update({ verificado: false, intentos: 0 })
+            .eq("correo", correo)
+            .eq("verificado", true)
+            .gt("fecha_expiracion", new Date().toISOString())
+            .select("correo")
+            .maybeSingle();
+
+        if (errorConsumo || !verificacionConsumida) {
+            const { error: errorBorrarPerfil } = await supabase.from("usuario").delete().eq("id", nuevoUsuario.id);
+            if (errorBorrarPerfil) console.error("No se pudo revertir el perfil del registro:", errorBorrarPerfil);
+            const { error: errorBorrarAuth } = await supabase.auth.admin.deleteUser(authUserId);
+            if (errorBorrarAuth) console.error("No se pudo revertir el usuario Auth del registro:", errorBorrarAuth);
+            return res.status(errorConsumo ? 500 : 403).json({
+                message: errorConsumo
+                    ? "No se pudo confirmar el registro. Solicita otro código e inténtalo de nuevo."
+                    : "El código expiró o ya fue utilizado. Solicita uno nuevo.",
             });
         }
 
@@ -582,7 +634,7 @@ router.patch("/usuarios/:id/cambiar-rol", verificarToken, verificarAdmin, async 
 });
 
 router.post("/olvido-contrasena", async (req, res) => {
-    const correo = String(req.body.Correo || "").trim().toLowerCase();
+    const correo = String(req.body?.Correo || "").trim().toLowerCase();
 
     if (!correo) {
         return res.status(400).json({ message: "El correo es obligatorio" });
@@ -640,8 +692,8 @@ router.post("/olvido-contrasena", async (req, res) => {
 });
 
 router.post("/verificar-codigo", async (req, res) => {
-    const correo = String(req.body.Correo || "").trim().toLowerCase();
-    const codigo = String(req.body.Codigo || req.body.codigo || "").trim();
+    const correo = String(req.body?.Correo || "").trim().toLowerCase();
+    const codigo = String(req.body?.Codigo || req.body?.codigo || "").trim();
 
     if (!correo || !codigo) {
         return res.status(400).json({ message: "Correo y código son obligatorios" });
@@ -704,16 +756,16 @@ router.post("/verificar-codigo", async (req, res) => {
 });
 
 router.post("/restablecer-contrasena", async (req, res) => {
-    const correo = String(req.body.Correo || "").trim().toLowerCase();
-    const codigo = String(req.body.Codigo || req.body.codigo || "").trim();
-    const nuevaClave = String(req.body.nuevaClave || "");
+    const correo = String(req.body?.Correo || "").trim().toLowerCase();
+    const codigo = String(req.body?.Codigo || req.body?.codigo || "").trim();
+    const nuevaClave = String(req.body?.nuevaClave || "");
 
     if (!correo || !codigo || !nuevaClave) {
         return res.status(400).json({ message: "Correo, código y contraseña son obligatorios" });
     }
 
-    if (nuevaClave.length < 6) {
-        return res.status(400).json({ message: "La contraseña debe tener al menos 6 caracteres" });
+    if (nuevaClave.length < 8) {
+        return res.status(400).json({ message: "La contraseña debe tener al menos 8 caracteres" });
     }
 
     try {
@@ -749,7 +801,7 @@ router.post("/restablecer-contrasena", async (req, res) => {
             return res.status(500).json({ message: "Error al actualizar la contraseña" });
         }
 
-        if (!usuario || !usuario.auth_user_id) {
+        if (!usuario) {
             return res.status(404).json({ message: "No se encontró una cuenta activa asociada" });
         }
 
@@ -772,10 +824,47 @@ router.post("/restablecer-contrasena", async (req, res) => {
             return res.status(400).json({ message: "Código inválido o expirado" });
         }
 
-        const { error: errorAuth } = await supabase.auth.admin.updateUserById(
-            usuario.auth_user_id,
-            { password: nuevaClave }
-        );
+        let authUserId = usuario.auth_user_id;
+        let errorAuth = null;
+
+        if (authUserId) {
+            const respuestaAuth = await supabase.auth.admin.updateUserById(
+                authUserId,
+                { password: nuevaClave }
+            );
+            errorAuth = respuestaAuth.error;
+        } else {
+            const { data: nuevoAuth, error: errorCrearAuth } = await supabase.auth.admin.createUser({
+                email: correo,
+                password: nuevaClave,
+                email_confirm: true,
+            });
+
+            if (!errorCrearAuth && nuevoAuth?.user) {
+                authUserId = nuevoAuth.user.id;
+            } else if (/already registered|already exists/i.test(errorCrearAuth?.message || "")) {
+                const { data: usuariosAuth, error: errorLista } = await supabase.auth.admin.listUsers({
+                    page: 1,
+                    perPage: 1000,
+                });
+                const usuarioAuthExistente = usuariosAuth?.users?.find(
+                    (usuarioAuth) => usuarioAuth.email?.toLowerCase() === correo,
+                );
+
+                if (errorLista || !usuarioAuthExistente) {
+                    errorAuth = errorLista || errorCrearAuth;
+                } else {
+                    authUserId = usuarioAuthExistente.id;
+                    const respuestaAuth = await supabase.auth.admin.updateUserById(
+                        authUserId,
+                        { password: nuevaClave, email_confirm: true },
+                    );
+                    errorAuth = respuestaAuth.error;
+                }
+            } else {
+                errorAuth = errorCrearAuth || new Error("Supabase no creó el usuario");
+            }
+        }
 
         if (errorAuth) {
             console.error("Error actualizando contraseña en Supabase Auth:", errorAuth);
@@ -785,13 +874,14 @@ router.post("/restablecer-contrasena", async (req, res) => {
         const passwordHash = await bcrypt.hash(nuevaClave, 10);
         const { error: errorPerfil } = await supabase
             .from("usuario")
-            .update({ clave: passwordHash })
+            .update({ clave: passwordHash, auth_user_id: authUserId })
             .eq("id", usuario.id);
 
         if (errorPerfil) {
             console.error("Error actualizando contraseña del perfil:", errorPerfil);
-            return res.status(500).json({
-                message: "La contraseña fue cambiada, pero no se pudo actualizar el perfil",
+            return res.json({
+                message: "Contraseña actualizada correctamente",
+                advertencia: "La contraseña ya está activa. No se pudo actualizar el registro de respaldo del perfil.",
             });
         }
 

@@ -257,6 +257,7 @@ function RegistroRoute() {
           Correo: datos.correo,
           Documento: datos.documento,
           Telefono: datos.telefono,
+          Direccion: datos.direccion,
           Clave: datos.clave,
         })
       }

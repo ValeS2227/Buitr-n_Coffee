@@ -8,7 +8,7 @@ const CREMA_CLARO = "#FFFFFF";
 const TEXTO_OSCURO = "#2D2D2D";
 const TEXTO_SUAVE = "#7D6E66";
 
-const REGEX_NOMBRE = /^[a-zA-ZáéíóúÁÉÍÓÚñÑ ]{3,}$/;
+const REGEX_NOMBRE = /^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ' -]{3,80}$/;
 const REGEX_CORREO = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
 /**
@@ -44,6 +44,10 @@ export default function RegistroScreen({
   const [cargando, setCargando] = useState(false);
   const [mensaje, setMensaje] = useState(null); // { texto, error }
   const [mostrarVerificacion, setMostrarVerificacion] = useState(false);
+  const [correoVerificacion, setCorreoVerificacion] = useState("");
+  const [codigoVerificado, setCodigoVerificado] = useState("");
+  const correoNormalizado = form.correo.trim().toLowerCase();
+  const correoActual = correoVerificacion || correoNormalizado;
 
   const actualizarCampo = (campo, valor) => {
     setForm((prev) => ({ ...prev, [campo]: valor }));
@@ -70,8 +74,8 @@ export default function RegistroScreen({
     if (!telefono.trim()) return "El teléfono es obligatorio";
     if (!clave.trim()) return "La contraseña es obligatoria";
 
-    if (documento.trim().length > 11) return "El documento no puede tener más de 11 dígitos";
-    if (telefono.trim().length > 10) return "El teléfono no puede tener más de 10 dígitos";
+    if (!/^\d{5,11}$/.test(documento.trim())) return "El documento debe tener entre 5 y 11 dígitos";
+    if (!/^\d{10}$/.test(telefono.trim())) return "El teléfono debe tener 10 dígitos";
 
     if (!REGEX_CORREO.test(correo.trim())) return "Ingresa un correo electrónico válido";
     if (clave.trim().length < 8) return "La contraseña debe tener al menos 8 caracteres";
@@ -92,11 +96,14 @@ export default function RegistroScreen({
       if (!onEnviarCodigo) {
         throw new Error("No está disponible el envío del código de verificación.");
       }
-      await onEnviarCodigo(form.correo.trim());
+      const respuesta = await onEnviarCodigo(correoNormalizado);
+      const emailRespuesta = respuesta?.data?.email || respuesta?.email || correoNormalizado;
+      setCorreoVerificacion(String(emailRespuesta).trim().toLowerCase());
+      setCodigoVerificado("");
       mostrarMensaje("Código enviado. Revisa tu correo para continuar.", false);
       setMostrarVerificacion(true);
     } catch (err) {
-      mostrarMensaje(String(err?.message ?? err).replace(/^Exception:\s*/, ""));
+      mostrarMensaje(err?.response?.data?.message || String(err?.message ?? err).replace(/^Exception:\s*/, ""));
     } finally {
       setCargando(false);
     }
@@ -105,26 +112,36 @@ export default function RegistroScreen({
   if (mostrarVerificacion) {
     return (
       <VerificacionScreen
-        email={form.correo.trim()}
+        email={correoActual}
         esRecuperacion={false}
         onVerificar={async (codigo) => {
           if (!onVerificar || !onRegistrar) {
             throw new Error("No está disponible la verificación del registro.");
           }
-          await onVerificar(codigo, form.correo.trim());
+          if (codigoVerificado !== codigo) {
+            await onVerificar(codigo, correoActual);
+            setCodigoVerificado(codigo);
+          }
           await onRegistrar({
             nombreUsuario: form.nombre.trim(),
             apellido: form.apellido.trim(),
             documento: form.documento.trim(),
-            correo: form.correo.trim(),
-            clave: form.clave.trim(),
+            correo: correoActual,
+            clave: form.clave,
             telefono: form.telefono.trim(),
             direccion: form.direccion.trim(),
           });
         }}
-        onReenviar={() => onReenviarCodigo?.(form.correo.trim())}
+        onReenviar={async () => {
+          setCodigoVerificado("");
+          return onReenviarCodigo?.(correoActual);
+        }}
         onExito={onVerificacionExitosa}
-        onVolver={() => setMostrarVerificacion(false)}
+        onVolver={() => {
+          setMostrarVerificacion(false);
+          setCorreoVerificacion("");
+          setCodigoVerificado("");
+        }}
       />
     );
   }
@@ -152,14 +169,14 @@ export default function RegistroScreen({
           placeholder="Escriba su nombre"
           icono={<PersonIcon />}
           value={form.nombre}
-          onChange={(v) => actualizarCampo("nombre", v.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, ""))}
+          onChange={(v) => actualizarCampo("nombre", v.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ' -]/g, ""))}
         />
         <Campo
           label="Apellido"
           placeholder="Escriba su apellido"
           icono={<BadgeIcon />}
           value={form.apellido}
-          onChange={(v) => actualizarCampo("apellido", v.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ ]/g, ""))}
+          onChange={(v) => actualizarCampo("apellido", v.replace(/[^a-zA-ZáéíóúÁÉÍÓÚüÜñÑ' -]/g, ""))}
         />
         <Campo
           label="Número de documento"

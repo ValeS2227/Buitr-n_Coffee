@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const supabase = require("../config/supabaseClient");
-const { enviarCodigoVerificacion } = require("../utils/emailService");
+const { enviarCodigoVerificacion, describirErrorCorreo } = require("../utils/emailService");
 const { verificarEmail, corregirEmail, generarCodigo } = require("../utils/emailValidator");
 
 // =============================================
@@ -96,10 +96,10 @@ router.post("/enviar-codigo", async (req, res) => {
 
     res.status(200).json(respuesta);
   } catch (emailError) {
-    console.error("❌ Error al enviar correo:", emailError);
-    res.status(500).json({
+    console.error("Error al enviar correo de registro:", emailError.code, emailError.responseCode);
+    res.status(503).json({
       success: false,
-      message: "Error al enviar el código de verificación",
+      message: describirErrorCorreo(emailError),
     });
   }
 });
@@ -279,10 +279,10 @@ router.post("/reenviar-codigo", async (req, res) => {
       message: "✅ Nuevo código enviado a tu correo",
     });
   } catch (emailError) {
-    console.error("❌ Error al enviar correo:", emailError);
-    res.status(500).json({
+    console.error("Error al reenviar código:", emailError.code, emailError.responseCode);
+    res.status(503).json({
       success: false,
-      message: "Error al enviar el código",
+      message: describirErrorCorreo(emailError),
     });
   }
 });

@@ -5,10 +5,20 @@ const nodemailer = require("nodemailer");
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS,
+    user: process.env.EMAIL_USER?.trim(),
+    pass: process.env.EMAIL_PASS?.replace(/\s+/g, ""),
   },
 });
+
+function describirErrorCorreo(error) {
+  if (error?.code === "EAUTH" || Number(error?.responseCode) === 535) {
+    return "Gmail rechazó las credenciales del servidor. Actualiza EMAIL_USER y EMAIL_PASS con una contraseña de aplicación válida en el .env del backend.";
+  }
+  if (["ECONNECTION", "ETIMEDOUT", "ESOCKET"].includes(error?.code)) {
+    return "No fue posible conectar con Gmail. Revisa la conexión del servidor e inténtalo de nuevo.";
+  }
+  return "No se pudo enviar el correo. Revisa la configuración de correo del backend.";
+}
 
 /**
  * Envía un correo con el código de verificación (usado tanto para
@@ -57,4 +67,5 @@ async function enviarCorreoAlertaStock(destinatario, nombreAdmin, productosStock
 module.exports = {
   enviarCodigoVerificacion,
   enviarCorreoAlertaStock,
+  describirErrorCorreo,
 };

@@ -7,7 +7,7 @@ const supabaseAuth = require("../config/supabaseAuthClient");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const { randomInt } = require("crypto");
-const { enviarCodigoVerificacion } = require("../utils/emailService");
+const { enviarCodigoVerificacion, describirErrorCorreo } = require("../utils/emailService");
 
 const SECRET = process.env.JWT_SECRET || "secreto123";
 
@@ -680,8 +680,8 @@ router.post("/olvido-contrasena", async (req, res) => {
         try {
             await enviarCodigoVerificacion(correo, codigo);
         } catch (errorCorreo) {
-            console.error("Error enviando código de recuperación:", errorCorreo);
-            return res.status(500).json({ message: "Error al enviar el correo" });
+            console.error("Error enviando código de recuperación:", errorCorreo.code, errorCorreo.responseCode);
+            return res.status(503).json({ message: describirErrorCorreo(errorCorreo) });
         }
 
         return res.json({ message: "Código enviado a tu correo" });
